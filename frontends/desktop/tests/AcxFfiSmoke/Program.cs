@@ -66,14 +66,15 @@ internal static class Program
 
     private static int Main(string[] args)
     {
-        if (args.Length != 1 || !File.Exists(args[0]))
+        var libraryPath = ResolveLibraryPath(args);
+        if (libraryPath is null)
         {
-            Console.Error.WriteLine("usage: AcxFfiSmoke <path-to-acx.dll>");
+            Console.Error.WriteLine($"cannot locate acx.dll; args=[{string.Join(", ", args)}] cwd={Directory.GetCurrentDirectory()}");
             return 2;
         }
 
         NativeLibrary.SetDllImportResolver(typeof(Program).Assembly,
-            (name, _, _) => name == "acx" ? NativeLibrary.Load(args[0]) : IntPtr.Zero);
+            (name, _, _) => name == "acx" ? NativeLibrary.Load(libraryPath) : IntPtr.Zero);
 
         if (Native.AbiVersion() != 1)
         {
@@ -121,6 +122,28 @@ internal static class Program
                 Directory.Delete(root, true);
             }
         }
+    }
+
+    private static string? ResolveLibraryPath(string[] args)
+    {
+        var candidates = new List<string>();
+        if (args.Length > 0) candidates.Add(Path.GetFullPath(args[0]));
+        var configured = Environment.GetEnvironmentVariable("ACX_DLL");
+        if (!string.IsNullOrWhiteSpace(configured)) candidates.Add(Path.GetFullPath(configured));
+
+        foreach (var start in new[] { Directory.GetCurrentDirectory(), AppContext.BaseDirectory })
+        {
+            var directory = new DirectoryInfo(start);
+            while (directory is not null)
+            {
+                candidates.Add(Path.Combine(directory.FullName, "acx.dll"));
+                candidates.Add(Path.Combine(directory.FullName, "core", "target", "debug", "acx.dll"));
+                candidates.Add(Path.Combine(directory.FullName, "core", "target", "release", "acx.dll"));
+                directory = directory.Parent;
+            }
+        }
+
+        return candidates.FirstOrDefault(File.Exists);
     }
 
     private static unsafe bool RunHit(string root, string archive, string dictionary, CallbackModel model)
