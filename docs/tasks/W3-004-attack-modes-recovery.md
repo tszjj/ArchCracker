@@ -1,8 +1,8 @@
 # W3-004：攻击模式扩展与断点续跑 — 设计目标
 
-- 状态：实现完成（2026-11-29，`windows-gui`；本地验证通过，待复审）
+- 状态：已验收（2026-11-29，`windows-gui`；本地验证通过，reviewer/architect/release APPROVE，PR #40 CI 7/7）
 - 分支：`windows-gui`
-- 前置基线：`windows-gui @ 33ab781`；W3-001～W3-003 已完成，PR #40 CI 7/7（run `46141238867`）
+- 前置基线：`windows-gui @ 33ab781`；W3-001～W3-003 已完成；W3-004 远端 CI run `46178149170` 7/7 全绿
 - 角色：frontend-engineer 主责，core-engineer 支持 ABI/估算/断点语义，qa-engineer 负责 GUI↔CLI 差分，architect/release 评审
 - 依据：`docs/W3-PLAN.md` §3 W3-004、`docs/tasks/W3-windows-gui-outline.md` §5、`docs/AUDIT-backend-W3-2026-11-28.md`、W2-002/003/004/005/006 任务文档
 
