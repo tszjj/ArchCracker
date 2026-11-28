@@ -20,7 +20,7 @@ use std::path::{Path, PathBuf};
 use std::sync::atomic::{AtomicU64, Ordering};
 use std::sync::Arc;
 use zip::result::ZipError;
-use zip::{HasZipMetadata, ZipArchive};
+use zip::{CompressionMethod, HasZipMetadata, ZipArchive};
 
 /// A fixed buffer used to stream large entries. Verification must not allocate
 /// a buffer proportional to the entry size; a 1 GB archive is a W1 target.
@@ -231,6 +231,16 @@ impl ZipSession {
                     total += read as u64;
                 }
                 Err(err) if is_candidate_rejection(&err) => return Ok(PasswordTest::Miss),
+                Err(err)
+                    if entry.compression() == CompressionMethod::Deflated
+                        && err.kind() == std::io::ErrorKind::UnexpectedEof =>
+                {
+                    // A false ZipCrypto header check can feed garbage to the
+                    // deflate decoder and surface as UnexpectedEof. That is a
+                    // wrong candidate, not a truncated archive. For Stored
+                    // entries the next branch still reports truncation.
+                    return Ok(PasswordTest::Miss);
+                }
                 Err(err) if err.kind() == std::io::ErrorKind::UnexpectedEof => {
                     return Err(AcxError::Truncated(format!(
                         "ZIP entry data ended after {total} of {declared_size} bytes"
@@ -312,8 +322,10 @@ impl ZipSession {
 /// through these kinds.
 fn is_candidate_rejection(err: &std::io::Error) -> bool {
     // Wrong passwords surface as InvalidData/InvalidInput from the decrypting
-    // reader. UnexpectedEof and short reads mean the archive data is truncated,
-    // so they must be reported as archive errors, never as a candidate Miss.
+    // reader. UnexpectedEof on a Stored entry and clean short reads mean the
+    // archive data is truncated and must be reported as archive errors. On a
+    // Deflated entry, a false ZipCrypto header check can also produce
+    // UnexpectedEof; that case is handled separately as a candidate Miss.
     matches!(
         err.kind(),
         std::io::ErrorKind::InvalidData | std::io::ErrorKind::InvalidInput

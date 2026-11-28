@@ -91,9 +91,13 @@ jobs:
         with:
           dotnet-version: '10.0.x'
 
-      - name: Build acx-ffi, acx-cli and examples
+      - name: Build acx-ffi and acx-cli
         working-directory: core
-        run: cargo build -p acx-ffi -p acx-cli --examples --locked
+        run: cargo build -p acx-ffi -p acx-cli --locked
+
+      - name: Build fixture example
+        working-directory: core
+        run: cargo build -p acx-cli --example w2_008_fixtures --locked
 
       - name: C99 header smoke
         working-directory: core

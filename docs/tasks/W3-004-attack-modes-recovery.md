@@ -208,7 +208,7 @@ C ABI v1 已定义 `AcxAttackMode`，GUI 只做参数封送，不解析/生成�
 - M4 checkpoint/resume：显式路径、存在性门禁、续跑日志、结果页保留状态；
 - M5 差分：四种模式 + ZIP/7z/RAR 格式覆盖；RAR 依赖外部 UnRAR 时显式 skip。
 
-本地验证：Rust fmt / clippy / test / MSRV / cargo-deny / release、C99/C++17 header smoke、C# P/Invoke smoke、GUI build 全绿；桌面测试 61 passed / 0 failed / 0 skipped（本机 WinRAR/UnRAR 可用）。测试进程输出改为并发排空并带可达超时，夹具改由预构建 example 二进制生成，避免 stderr 管道写满导致挂起。
+本地验证：Rust fmt / clippy / test / MSRV / cargo-deny / release、C99/C++17 header smoke、C# P/Invoke smoke、GUI build 全绿；桌面测试 61 passed / 0 failed / 0 skipped（本机 WinRAR/UnRAR 可用）。测试进程输出改为并发排空并带可达超时，夹具改由预构建 example 二进制生成，避免 stderr 管道写满导致挂起。远端首轮发现两项工具链差异并已修复：CI 分步构建 cdylib 与 example；GNU 下 deflate 错密码产生的 `UnexpectedEof` 归类为 Miss，存储型条目的短读仍归类为 Truncated。
 
 ## 7.2 残留限制
 
