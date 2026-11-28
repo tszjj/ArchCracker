@@ -8,4 +8,6 @@ public interface IFilePickerService
     Task<string?> PickArchiveAsync();
 
     Task<string?> PickDictionaryAsync();
+
+    Task<string?> PickCheckpointAsync();
 }

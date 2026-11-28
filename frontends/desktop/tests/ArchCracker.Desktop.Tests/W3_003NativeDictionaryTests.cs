@@ -103,6 +103,7 @@ public sealed class W3_003NativeDictionaryTests
         vm.ArchivePath = archive;
         vm.DictionaryPath = dictionary;
         ((ICommand)vm.InspectArchiveCommand).Execute(null);
+        ((ICommand)vm.EstimateCommand).Execute(null);
         Assert.True(vm.CanStart);
         ((ICommand)vm.StartCommand).Execute(null);
         return wizard;
@@ -145,11 +146,8 @@ public sealed class W3_003NativeDictionaryTests
         start.ArgumentList.Add("-t");
         start.ArgumentList.Add("1");
 
-        using var process = Process.Start(start)!;
-        process.StandardOutput.ReadToEnd();
-        process.StandardError.ReadToEnd();
-        Assert.True(process.WaitForExit(20_000), "CLI attack timed out");
-        return process.ExitCode;
+        var result = ProcessRunner.Run(start, TimeSpan.FromSeconds(30));
+        return result.ExitCode;
     }
 
     private static string? FindRepoFile(params string[] parts)

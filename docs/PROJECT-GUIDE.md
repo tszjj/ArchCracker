@@ -30,8 +30,8 @@ ArchCracker 是一个**只做授权恢复**的压缩包密码恢复工具：
 | C ABI | `acx.h` ABI v1：句柄/攻击/回调/状态/估算/`path|fd|uri` + 附加 `acx_inspect` | W3-001 已实现并复审；`acx_inspect` 为 W3-003 前置修复，Windows `path` 可用，fd/uri 预留 |
 | GUI / 前端 | W3-002 骨架与 W3-003 Setup/Run/Result 已落地 | ZIP+字典垂直切片、暂停/停止、命中复制；Android/HarmonyOS 工程尚未创建 |
 | Full 随包 | 策略已定（ADR-0004），**尚未落地** | 无 `third_party/manifest.json`、无二进制、无安装包 |
-| 测试 | core 168、CLI 含 W2-008 差分 5、FFI 8 单元 + 5 E2E、Avalonia shell 35 | 本机 Windows GNU + WinRAR 6.24 + 7-Zip 26.04 oracle；C/C++/C# smoke、真实 wizard↔CLI 差分全绿 |
-| CI | 6 个 Rust/license job + `ffi-smoke`（C99/C++17/.NET 10/acx-cli） | `.github/workflows/ci.yml`；main run `46025110880` 6/6 全绿；windows-gui PR #40 基线 run `46117028594` 7/7，W3-003 新增代码待远端重跑 |
+| 测试 | core 168、CLI 含 W2-008 差分 5、FFI 8 单元 + 5 E2E、Avalonia shell 61 | 本机 Windows GNU + WinRAR 6.24 + 7-Zip 26.04 oracle；C/C++/C# smoke、真实 wizard↔CLI 差分全绿 |
+| CI | 6 个 Rust/license job + `ffi-smoke`（C99/C++17/.NET 10/acx-cli/examples） | `.github/workflows/ci.yml`；main run `46025110880` 6/6 全绿；windows-gui PR #40 基线 run `46141238867` 7/7，W3-004 新代码待远端重跑 |
 | 平台 | Windows x64 为唯一排期平台 | Linux/macOS 只保证编译/测试；RAR 运行时未验证；移动端 Deferred |
 
 > 最近一次全绿：`main` CI 6/6（run `46025110880`，仓库转公开后重跑，2026-11-28；W1 签核基线见 [W1-SIGNOFF](W1-SIGNOFF.md)，W2 签核见 [W2-SIGNOFF](W2-SIGNOFF.md)）。本地 fmt/clippy/test、MSRV 1.89 全通过。
@@ -170,7 +170,7 @@ ArchCracker 是一个**只做授权恢复**的压缩包密码恢复工具：
 | [W3-001 C ABI v1](tasks/W3-001-cabi-v1.md) | `acx.h` v1、FFI 薄层、回调/状态/错误、C/C# smoke | 本地验证完成（2026-11-28） |
 | [W3-002 Avalonia 工程与 NativeBridge](tasks/W3-002-avalonia-shell.md) | .NET 10/Avalonia 12、MVVM、NativeBridge、主题/i18n、16 个 shell 测试 | 本地与 CI 验证完成（2026-11-28） |
 | [W3-003 Setup/Run/Result](tasks/W3-003-setup-run-result.md) | ZIP 字典垂直切片、运行控制、审计 P2 影响分析 | 已验收（2026-11-28），35 tests + PR #40 CI 7/7（run `46141238867`）；连续运行 bug 已修复 |
-| [W3-004 攻击模式扩展](tasks/W3-004-attack-modes-recovery.md) | 四种攻击模式、估算门禁、encoding/strict、checkpoint/resume、审计 P2 影响分析 | 设计目标定稿（2026-11-29），未实现 |
+| [W3-004 攻击模式扩展](tasks/W3-004-attack-modes-recovery.md) | 四种攻击模式、估算门禁、encoding/strict、checkpoint/resume、审计 P2 影响分析 | 本地实现完成（2026-11-29），61 个桌面测试全绿，待复审 |
 | [CL-W3-001](CL-W3-001.md) | W3-001 变更说明、影响范围、风险与回滚方案 | 已创建，随评审修复更新 |
 | [W3 Windows GUI 设计大纲](tasks/W3-windows-gui-outline.md) | Avalonia 12 架构、模块、C ABI v1、交互规范、优先级 | 设计大纲（2026-11-28）；分支 `windows-gui` |
 | [W2-001 hashcat GPU spike](tasks/W2-001-hashcat-spike.md) | ZIP AES/RAR5 提 hash + 外部 hashcat + CPU 回退 | **Deferred（W2 不启动）** |

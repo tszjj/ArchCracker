@@ -15,6 +15,7 @@ public enum AcxStatusKind
     Internal = 7,
     Panic = 8,
     Unknown = 9,
+    Checkpoint = 10,
 }
 
 public enum AcxRunStateKind
@@ -47,6 +48,7 @@ public static class AcxStatusMap
         AcxStatusKind.Cancelled => "status.cancelled",
         AcxStatusKind.Internal => "status.internal",
         AcxStatusKind.Panic => "status.panic",
+        AcxStatusKind.Checkpoint => "status.checkpoint",
         _ => "status.unknown",
     };
 }

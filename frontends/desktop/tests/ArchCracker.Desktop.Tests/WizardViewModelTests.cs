@@ -21,6 +21,7 @@ public sealed class WizardViewModelTests
         vm.ArchivePath = fixture.ArchivePath;
         vm.DictionaryPath = fixture.DictionaryPath;
         ((RelayCommand)vm.InspectArchiveCommand).Execute(null);
+        ((RelayCommand)vm.EstimateCommand).Execute(null);
 
         Assert.True(vm.CanStart);
         Assert.False(string.IsNullOrWhiteSpace(vm.ArchiveInfoText));
@@ -56,6 +57,7 @@ public sealed class WizardViewModelTests
         vm.ArchivePath = fixture.ArchivePath;
         vm.DictionaryPath = fixture.DictionaryPath;
         ((RelayCommand)vm.InspectArchiveCommand).Execute(null);
+        ((RelayCommand)vm.EstimateCommand).Execute(null);
 
         ((RelayCommand)vm.StartCommand).Execute(null);
         fixture.Router.OnProgress(1, 2, 10.0, 1);
@@ -271,6 +273,7 @@ public sealed class WizardViewModelTests
         vm.ArchivePath = fixture.ArchivePath;
         vm.DictionaryPath = fixture.DictionaryPath;
         ((RelayCommand)vm.InspectArchiveCommand).Execute(null);
+        ((RelayCommand)vm.EstimateCommand).Execute(null);
         ((RelayCommand)vm.StartCommand).Execute(null);
     }
 
@@ -283,12 +286,13 @@ public sealed class WizardViewModelTests
     info.SelectedIndex = 0;
     info.HasVerificationTarget = 1;
     return new ArchiveInspectionResult(true, AcxStatusKind.Ok, info, string.Empty);
+    }
 }
 
-private sealed class TestFixture : IDisposable
+internal sealed class TestFixture : IDisposable
+{
+    public TestFixture()
     {
-        public TestFixture()
-        {
             var name = $"acx-wizard-{Guid.NewGuid():N}";
             var preferred = Path.Combine(Path.GetTempPath(), name);
             try
@@ -332,4 +336,3 @@ private sealed class TestFixture : IDisposable
             catch (IOException) { }
         }
     }
-}

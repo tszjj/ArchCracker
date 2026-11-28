@@ -11,10 +11,13 @@ namespace ArchCracker.Desktop.Services;
 public sealed class AvaloniaFilePickerService : IFilePickerService
 {
     public async Task<string?> PickArchiveAsync() =>
-        await PickAsync("Select archive", new[] { "*.zip" });
+        await PickAsync("Select archive", new[] { "*.zip", "*.7z", "*.rar", "*" });
 
     public async Task<string?> PickDictionaryAsync() =>
         await PickAsync("Select dictionary", new[] { "*.txt", "*.dic", "*" });
+
+    public async Task<string?> PickCheckpointAsync() =>
+        await PickAsync("Select checkpoint", new[] { "*.acx-checkpoint", "*" });
 
     private static async Task<string?> PickAsync(string title, string[] patterns)
     {

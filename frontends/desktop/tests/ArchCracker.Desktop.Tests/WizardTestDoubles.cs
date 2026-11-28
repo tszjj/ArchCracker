@@ -27,6 +27,19 @@ internal sealed class FakeKernelService : IKernelService
     public bool ThrowOnPause { get; set; }
     public bool ThrowOnResume { get; set; }
     public bool ThrowOnStop { get; set; }
+    public AcxEstimateInfo EstimateResult { get; set; } = CreateEstimate();
+    public AcxAttackSpec LastSpec { get; private set; }
+    public AcxAttackSpec LastEstimateSpec { get; private set; }
+
+    private static AcxEstimateInfo CreateEstimate()
+    {
+        var info = AcxEstimateInfo.Create();
+        info.FitsUsize = 1;
+        info.TotalLow = 10_000;
+        info.MeasuredRate = 10_000.0;
+        info.EncodingVariants = 1;
+        return info;
+    }
 
     public string LibraryPath => "fake-acx.dll";
 
@@ -44,6 +57,7 @@ internal sealed class FakeKernelService : IKernelService
 
     public AcxStatusKind Start(AcxJobHandle handle, in AcxAttackSpec spec, in AcxCallbacks callbacks)
     {
+        LastSpec = spec;
         StartCalls++;
         if (ThrowOnStart) throw new InvalidOperationException("start failed");
         Status = Status with { State = AcxRunStateKind.Running };
@@ -72,7 +86,11 @@ internal sealed class FakeKernelService : IKernelService
         return AcxStatusKind.Ok;
     }
 
-    public AcxEstimateInfo Estimate(in AcxAttackSpec spec) => AcxEstimateInfo.Create();
+    public AcxEstimateInfo Estimate(in AcxAttackSpec spec)
+    {
+        LastEstimateSpec = spec;
+        return EstimateResult;
+    }
 }
 
 internal sealed class FakeCallbackProvider : INativeCallbackProvider
@@ -92,6 +110,10 @@ internal sealed class FakeFilePickerService : IFilePickerService
     public Task<string?> PickArchiveAsync() => Task.FromResult(ArchiveResult);
 
     public Task<string?> PickDictionaryAsync() => Task.FromResult(DictionaryResult);
+
+    public string? CheckpointResult { get; set; }
+
+    public Task<string?> PickCheckpointAsync() => Task.FromResult(CheckpointResult);
 }
 
 internal sealed class FakeShellService : IShellService

@@ -30,6 +30,7 @@ pub const ACX_ERR_CANCELLED: i32 = 6;
 pub const ACX_ERR_INTERNAL: i32 = 7;
 pub const ACX_ERR_PANIC: i32 = 8;
 pub const ACX_ERR_UNKNOWN: i32 = 9;
+pub const ACX_ERR_CHECKPOINT: i32 = 10;
 
 const ACX_ABI_V1: u32 = 1;
 const ACX_INPUT_PATH: u32 = 0;
@@ -113,7 +114,8 @@ fn status_for_error(error: &AcxError) -> i32 {
         | AcxError::SevenZ(_)
         | AcxError::External(_) => ACX_ERR_ARCHIVE,
         AcxError::Attack(_) | AcxError::Dictionary(_) | AcxError::Batch(_) => ACX_ERR_INVALID_ARG,
-        AcxError::Checkpoint(_) | AcxError::Internal(_) => ACX_ERR_INTERNAL,
+        AcxError::Checkpoint(_) => ACX_ERR_CHECKPOINT,
+        AcxError::Internal(_) => ACX_ERR_INTERNAL,
     }
 }
 
@@ -199,6 +201,10 @@ fn saturating_u128(value: u128) -> u64 {
     u64::try_from(value).unwrap_or(u64::MAX)
 }
 
+fn saturating_u8(value: usize) -> u8 {
+    u8::try_from(value).unwrap_or(u8::MAX)
+}
+
 fn inspect_impl(
     path: *const c_char,
     out: *mut AcxInspectionInfo,
@@ -268,7 +274,7 @@ fn estimate_impl(
     native_out.total_low = estimate.total as u64;
     native_out.total_high = (estimate.total >> 64) as u64;
     native_out.fits_usize = u8::from(estimate.fits_usize);
-    native_out.encoding_variants = estimate.encoding_variants as u8;
+    native_out.encoding_variants = saturating_u8(estimate.encoding_variants);
     native_out.watermark_bytes = saturating_u128(estimate.space.watermark_bytes);
     native_out.estimated_peak_bytes = saturating_u128(estimate.space.estimated_peak_bytes);
     native_out.in_flight_batches = saturating_u128(estimate.space.in_flight_batches);
@@ -319,6 +325,7 @@ pub extern "C" fn acx_status_name(status: i32) -> *const c_char {
         ACX_ERR_CANCELLED => b"ACX_ERR_CANCELLED\0",
         ACX_ERR_INTERNAL => b"ACX_ERR_INTERNAL\0",
         ACX_ERR_PANIC => b"ACX_ERR_PANIC\0",
+        ACX_ERR_CHECKPOINT => b"ACX_ERR_CHECKPOINT\0",
         ACX_ERR_UNKNOWN => b"ACX_ERR_UNKNOWN\0",
         _ => b"ACX_ERR_UNKNOWN\0",
     };
@@ -1464,6 +1471,14 @@ mod tests {
         );
         assert!(!cstr(unsafe { acx_last_error(handle) }).is_empty());
         unsafe { acx_destroy(handle) };
+    }
+
+    #[test]
+    fn encoding_variants_saturate_to_u8() {
+        assert_eq!(saturating_u8(3), 3);
+        assert_eq!(saturating_u8(255), u8::MAX);
+        assert_eq!(saturating_u8(256), u8::MAX);
+        assert_eq!(saturating_u8(usize::MAX), u8::MAX);
     }
 
     #[test]

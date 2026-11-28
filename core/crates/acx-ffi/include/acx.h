@@ -42,7 +42,8 @@ typedef enum AcxStatus {
     ACX_ERR_CANCELLED = 6,
     ACX_ERR_INTERNAL = 7,
     ACX_ERR_PANIC = 8,
-    ACX_ERR_UNKNOWN = 9
+    ACX_ERR_UNKNOWN = 9,
+    ACX_ERR_CHECKPOINT = 10
 } AcxStatus;
 
 typedef enum AcxInputKind {

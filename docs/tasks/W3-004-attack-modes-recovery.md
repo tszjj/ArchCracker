@@ -1,6 +1,6 @@
 # W3-004：攻击模式扩展与断点续跑 — 设计目标
 
-- 状态：设计目标定稿（2026-11-29），尚未实现
+- 状态：实现完成（2026-11-29，`windows-gui`；本地验证通过，待复审）
 - 分支：`windows-gui`
 - 前置基线：`windows-gui @ 33ab781`；W3-001～W3-003 已完成，PR #40 CI 7/7（run `46141238867`）
 - 角色：frontend-engineer 主责，core-engineer 支持 ABI/估算/断点语义，qa-engineer 负责 GUI↔CLI 差分，architect/release 评审
@@ -165,8 +165,8 @@ C ABI v1 已定义 `AcxAttackMode`，GUI 只做参数封送，不解析/生成�
 
 | ID | 问题 | 影响 | 处理 |
 |---|---|---|---|
-| FFI-09 | `encoding_variants as u8` 截断 | W3-004 首次展示编码变体数，虽当前上限为 3，但 ABI 输出必须防静默截断 | 改为饱和/try 转换并补测试 |
-| CLI-04 | single `--estimate` 拒绝 dict | W3-004 若开放字典估算，GUI 与 CLI 差分无等价口径 | 修复 CLI 或在 GUI 只开放 mask/brute/hybrid 估算；设计选择“修复 CLI” |
+| FFI-09 | `encoding_variants as u8` 截断 | W3-004 首次展示编码变体数，虽当前上限为 3，但 ABI 输出必须防静默截断 | **已修复**：`saturating_u8` + 单测 |
+| CLI-04 | single `--estimate` 拒绝 dict | W3-004 若开放字典估算，GUI 与 CLI 差分无等价口径 | **已修复**：CLI 允许 dict + `--estimate` + E2E |
 | CORE-12 | batch 隐式自动续跑 | batch 不在 W3-004，但 resume 语义易被误复用 | GUI 显式 `resume`，不读取 batch 隐式行为 |
 
 ### 6.2 设计约束
@@ -200,6 +200,23 @@ C ABI v1 已定义 `AcxAttackMode`，GUI 只做参数封送，不解析/生成�
 8. 新增测试显式执行或显式 skip；CI 全绿；
 9. 实施前经 reviewer/architect/release 评审，评审通过后才进入 W3-005。
 
+## 7.1 实现记录
+
+- M1 四种模式：Setup 模式 Tab、模式专属字段、统一 `AttackConfig` 与 `AttackSpecFactory`；
+- M2 估算门禁：`EstimateCommand`、`AcxEstimateInfo` 展示、24h/内存/长掩码警告、确认勾选、`fits_usize=0` 禁止开始；
+- M3 高级参数：encoding、strict、`rar_no_fast_reject`、自定义字符集、规则链白名单（≤8 段）；
+- M4 checkpoint/resume：显式路径、存在性门禁、续跑日志、结果页保留状态；
+- M5 差分：四种模式 + ZIP/7z/RAR 格式覆盖；RAR 依赖外部 UnRAR 时显式 skip。
+
+本地验证：Rust fmt / clippy / test / MSRV / cargo-deny / release、C99/C++17 header smoke、C# P/Invoke smoke、GUI build 全绿；桌面测试 61 passed / 0 failed / 0 skipped（本机 WinRAR/UnRAR 可用）。测试进程输出改为并发排空并带可达超时，夹具改由预构建 example 二进制生成，避免 stderr 管道写满导致挂起。
+
+## 7.2 残留限制
+
+- `report_stats` 字段仍未在 Run/Result 展示，按计划归 W3-005；
+- sidecar 仍是开关预留，P2 实现；
+- RAR 引擎仍来自显式 `ACX_UNRAR` 或用户安装路径，GUI 尚未提供路径设置页；
+- 未编译安装包或自包含预览包；旧预览产物 `artifacts/w3-preview/` 在本次收尾时清除，不随 PR 提交。
+
 ## 8. 回滚方案
 
 - 未推送：`git reset --hard <W3-003 commit>`；
@@ -210,9 +227,9 @@ C ABI v1 已定义 `AcxAttackMode`，GUI 只做参数封送，不解析/生成�
 ## 9. 交接格式
 
 ```text
-STATUS: planned（设计目标定稿，未实现）
+STATUS: implemented（本地验证通过，待 reviewer/architect/release 复审）
 BRANCH: windows-gui
 ROLE: frontend-engineer + core-engineer + qa-engineer
-NEXT: FFI-09/CLI-04 前置修复 → M1 四种模式表单 → M2 估算门禁 → M3 encoding/strict → M4 checkpoint/resume → M5 GUI↔CLI 差分 → 评审
-RISKS: 统计字段仍延后到 W3-005；RAR 依赖外部 UnRAR；checkpoint 指纹变化必须显式提示
+NEXT: 独立复审 → 全量门禁 → 提交并推送 windows-gui（更新既有 PR #40）→ 等待远端 7/7 → W3-005 报告与体验
+RISKS: 统计字段仍延后到 W3-005；RAR 依赖外部 UnRAR；GUI 尚未提供 UnRAR 路径设置页
 ```

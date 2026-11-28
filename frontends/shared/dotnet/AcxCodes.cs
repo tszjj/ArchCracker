@@ -18,3 +18,11 @@ public static class AcxEncryptionCode
     public const uint Aes = 2;
     public const uint Rar = 3;
 }
+
+public static class AcxAttackModeCode
+{
+    public const uint Dictionary = 0;
+    public const uint Mask = 1;
+    public const uint Brute = 2;
+    public const uint Hybrid = 3;
+}
