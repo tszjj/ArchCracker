@@ -341,6 +341,35 @@ fn mask_custom_charset_finds_password() {
 }
 
 #[test]
+fn dictionary_estimate_prints_keyspace_without_attack() {
+    let temp = TempDir::new("dict-estimate");
+    let zip = temp.join("encrypted.zip");
+    let dict = temp.join("dict.txt");
+    write_zipcrypto_zip(&zip);
+    write_dictionary(&dict, &[PASSWORD]);
+
+    let output = acx()
+        .arg("-f")
+        .arg(&zip)
+        .arg("-d")
+        .arg(&dict)
+        .arg("--estimate")
+        .output()
+        .expect("run dictionary estimate");
+
+    let stdout = String::from_utf8_lossy(&output.stdout);
+    let stderr = String::from_utf8_lossy(&output.stderr);
+    assert_eq!(output.status.code(), Some(0), "stderr: {stderr}");
+    assert!(stdout.contains("Passwords: 1"), "stdout: {stdout}");
+    assert!(
+        stdout.contains("Watermark bitmap: 1 B (1 candidates)"),
+        "stdout: {stdout}"
+    );
+    assert!(stdout.contains("24h capacity"), "stdout: {stdout}");
+    assert!(!stdout.contains("FOUND:"), "stdout: {stdout}");
+}
+
+#[test]
 fn mask_estimate_prints_keyspace_without_attack() {
     let temp = TempDir::new("mask-estimate");
     let zip = temp.join("encrypted.zip");

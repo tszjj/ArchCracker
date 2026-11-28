@@ -254,8 +254,8 @@ fn run_single(cli: SingleArgs) -> ExitCode {
         eprintln!("acx: --min-len/--max-len require --brute");
         return ExitCode::from(EXIT_USAGE);
     }
-    if cli.estimate && !(use_mask || use_brute || use_hybrid) {
-        eprintln!("acx: --estimate requires --mask, --brute, or hybrid mode");
+    if cli.estimate && cli.file.is_none() {
+        eprintln!("acx: --estimate requires --file");
         return ExitCode::from(EXIT_USAGE);
     }
 

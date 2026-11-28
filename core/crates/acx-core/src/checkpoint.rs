@@ -154,6 +154,13 @@ impl Checkpoint {
                 self.schema
             )));
         }
+        if self.tool_version != crate::VERSION {
+            return Err(AcxError::Checkpoint(format!(
+                "checkpoint tool version {} does not match current version {}",
+                self.tool_version,
+                crate::VERSION
+            )));
+        }
         if self.archive != *archive {
             return Err(AcxError::Checkpoint(
                 "archive fingerprint changed since the checkpoint".to_string(),
@@ -621,6 +628,30 @@ mod tests {
                 1,
             )
             .expect_err("changed dictionary must fail");
+        assert!(matches!(error, AcxError::Checkpoint(_)));
+    }
+
+    #[test]
+    fn tool_version_change_is_rejected() {
+        let temp = TempDir::new("tool-version");
+        let archive_path = temp.join("a.zip");
+        let archive = ArchiveFingerprint {
+            format: "zip".to_string(),
+            parts: vec![file_fixture(&archive_path)],
+        };
+        let mut checkpoint = Checkpoint::new(
+            archive.clone(),
+            None,
+            AttackFingerprint::dictionary(),
+            1,
+            0,
+            0,
+            1,
+        );
+        checkpoint.tool_version = "old-version".to_string();
+        let error = checkpoint
+            .validate(&archive, None, &AttackFingerprint::dictionary(), 1)
+            .expect_err("tool version change must fail");
         assert!(matches!(error, AcxError::Checkpoint(_)));
     }
 

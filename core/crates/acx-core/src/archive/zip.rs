@@ -20,7 +20,7 @@ use std::path::{Path, PathBuf};
 use std::sync::atomic::{AtomicU64, Ordering};
 use std::sync::Arc;
 use zip::result::ZipError;
-use zip::{HasZipMetadata, ZipArchive};
+use zip::{CompressionMethod, HasZipMetadata, ZipArchive};
 
 /// A fixed buffer used to stream large entries. Verification must not allocate
 /// a buffer proportional to the entry size; a 1 GB archive is a W1 target.
@@ -231,12 +231,29 @@ impl ZipSession {
                     total += read as u64;
                 }
                 Err(err) if is_candidate_rejection(&err) => return Ok(PasswordTest::Miss),
+                Err(err)
+                    if entry.compression() == CompressionMethod::Deflated
+                        && err.kind() == std::io::ErrorKind::UnexpectedEof =>
+                {
+                    // A false ZipCrypto header check can feed garbage to the
+                    // deflate decoder and surface as UnexpectedEof. That is a
+                    // wrong candidate, not a truncated archive. For Stored
+                    // entries the next branch still reports truncation.
+                    return Ok(PasswordTest::Miss);
+                }
+                Err(err) if err.kind() == std::io::ErrorKind::UnexpectedEof => {
+                    return Err(AcxError::Truncated(format!(
+                        "ZIP entry data ended after {total} of {declared_size} bytes"
+                    )));
+                }
                 Err(err) => return Err(AcxError::Io(err)),
             }
         }
 
         if total != declared_size {
-            return Ok(PasswordTest::Miss);
+            return Err(AcxError::Truncated(format!(
+                "ZIP entry data ended after {total} of {declared_size} bytes"
+            )));
         }
 
         // Defense in depth against the ZipCrypto 1/256 false header pass: only
@@ -279,12 +296,19 @@ impl ZipSession {
                 Ok(0) => break,
                 Ok(read) => total += read as u64,
                 Err(err) if is_candidate_rejection(&err) => return Ok(PasswordTest::Miss),
+                Err(err) if err.kind() == std::io::ErrorKind::UnexpectedEof => {
+                    return Err(AcxError::Truncated(format!(
+                        "ZIP entry data ended after {total} of {declared_size} bytes"
+                    )));
+                }
                 Err(err) => return Err(AcxError::Io(err)),
             }
         }
 
         if total != declared_size {
-            return Ok(PasswordTest::Miss);
+            return Err(AcxError::Truncated(format!(
+                "ZIP entry data ended after {total} of {declared_size} bytes"
+            )));
         }
 
         // Reaching EOF means the AES reader consumed the authentication code
@@ -297,11 +321,14 @@ impl ZipSession {
 /// is broken". Both ZipCrypto garbage and AES authentication failures surface
 /// through these kinds.
 fn is_candidate_rejection(err: &std::io::Error) -> bool {
+    // Wrong passwords surface as InvalidData/InvalidInput from the decrypting
+    // reader. UnexpectedEof on a Stored entry and clean short reads mean the
+    // archive data is truncated and must be reported as archive errors. On a
+    // Deflated entry, a false ZipCrypto header check can also produce
+    // UnexpectedEof; that case is handled separately as a candidate Miss.
     matches!(
         err.kind(),
-        std::io::ErrorKind::InvalidData
-            | std::io::ErrorKind::InvalidInput
-            | std::io::ErrorKind::UnexpectedEof
+        std::io::ErrorKind::InvalidData | std::io::ErrorKind::InvalidInput
     )
 }
 
@@ -544,6 +571,76 @@ mod tests {
                 .test_password(b"definitely-not-the-password")
                 .expect("test password"),
             PasswordTest::Miss
+        );
+    }
+
+    #[test]
+    fn truncated_entry_data_is_not_a_candidate_rejection() {
+        use std::io::{Error, ErrorKind};
+
+        assert!(is_candidate_rejection(&Error::new(
+            ErrorKind::InvalidData,
+            "wrong password"
+        )));
+        assert!(is_candidate_rejection(&Error::new(
+            ErrorKind::InvalidInput,
+            "bad verifier"
+        )));
+        assert!(!is_candidate_rejection(&Error::new(
+            ErrorKind::UnexpectedEof,
+            "truncated entry"
+        )));
+        assert!(!is_candidate_rejection(&Error::other("disk failure")));
+    }
+
+    fn inflate_declared_uncompressed_size(bytes: &mut [u8]) {
+        // AES fixtures use a data descriptor and rely on the central directory.
+        let local_size_offset = 22;
+        if bytes.len() > local_size_offset + 4 {
+            let local_declared = u32::from_le_bytes([
+                bytes[local_size_offset],
+                bytes[local_size_offset + 1],
+                bytes[local_size_offset + 2],
+                bytes[local_size_offset + 3],
+            ]);
+            if local_declared > 0 {
+                bytes[local_size_offset..local_size_offset + 4]
+                    .copy_from_slice(&local_declared.saturating_add(1_000).to_le_bytes());
+            }
+        }
+        let central = bytes
+            .windows(4)
+            .position(|window| window == b"PK\x01\x02")
+            .expect("central directory signature");
+        let size_offset = central + 24; // uncompressed size in central file header
+        let declared = u32::from_le_bytes([
+            bytes[size_offset],
+            bytes[size_offset + 1],
+            bytes[size_offset + 2],
+            bytes[size_offset + 3],
+        ]);
+        bytes[size_offset..size_offset + 4]
+            .copy_from_slice(&declared.saturating_add(1_000).to_le_bytes());
+    }
+
+    #[test]
+    fn truncated_aes_entry_is_not_a_miss() {
+        let mut bytes = aes_zip(
+            &[("hello.txt", HELLO)],
+            CompressionMethod::Stored,
+            AesMode::Aes256,
+        );
+        inflate_declared_uncompressed_size(&mut bytes);
+        let temp = TempArchive::new("truncated-aes-entry");
+        temp.write(&bytes);
+        let mut session =
+            ZipSession::open(temp.path()).expect("preflight must still open the archive");
+        let error = session
+            .test_password(PASSWORD)
+            .expect_err("truncated entry must not be a Miss");
+        assert!(
+            matches!(error, AcxError::Truncated(_) | AcxError::Io(_)),
+            "unexpected error: {error:?}"
         );
     }
 

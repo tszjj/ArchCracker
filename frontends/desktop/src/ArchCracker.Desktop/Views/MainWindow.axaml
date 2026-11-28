@@ -1,0 +1,212 @@
+<Window xmlns="https://github.com/avaloniaui"
+        xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+        xmlns:vm="using:ArchCracker.Desktop.ViewModels"
+        x:Class="ArchCracker.Desktop.Views.MainWindow"
+        x:DataType="vm:MainWindowViewModel"
+        Width="1100" Height="760" MinWidth="920" MinHeight="680"
+        DragDrop.AllowDrop="True"
+        Title="ArchCracker">
+    <Grid RowDefinitions="Auto,*,Auto" Margin="24" RowSpacing="16">
+        <StackPanel Grid.Row="0" Spacing="4">
+            <TextBlock Text="{Binding TitleText}" FontSize="26" FontWeight="SemiBold" />
+            <TextBlock Text="{Binding SubtitleText}" Opacity="0.7" />
+            <TextBlock Text="{Binding KernelStatusText}" Foreground="{DynamicResource SystemControlForegroundAccentBrush}" />
+        </StackPanel>
+
+        <TabControl Grid.Row="1" SelectedIndex="{Binding StageIndex}">
+            <TabItem Header="{Binding SetupHeader}" IsEnabled="{Binding CanOpenSetup}">
+                <ScrollViewer VerticalScrollBarVisibility="Auto">
+                    <StackPanel Spacing="14" Margin="8">
+                        <TextBlock Text="{Binding ModeLabel}" FontSize="17" FontWeight="SemiBold" />
+                        <TabControl SelectedIndex="{Binding AttackModeIndex}">
+                            <TabItem Header="Dictionary">
+                                <StackPanel Spacing="10" Margin="4,8">
+                                    <TextBlock Text="Password dictionary" Opacity="0.7" />
+                                    <Grid ColumnDefinitions="Auto,*,Auto" ColumnSpacing="12">
+                                        <TextBlock Text="{Binding DictionaryLabel}" VerticalAlignment="Center" />
+                                        <TextBox Grid.Column="1" Text="{Binding DictionaryPath}" PlaceholderText="Select a dictionary file" />
+                                        <Button Grid.Column="2" Content="{Binding BrowseLabel}" Command="{Binding BrowseDictionaryCommand}" />
+                                    </Grid>
+                                </StackPanel>
+                            </TabItem>
+                            <TabItem Header="Mask">
+                                <StackPanel Spacing="10" Margin="4,8">
+                                    <TextBlock Text="One fixed-length mask per line. ?d ?l ?u ?s ?a ?1..?4, ?? escape; ?b unsupported." TextWrapping="Wrap" Opacity="0.7" />
+                                    <Grid ColumnDefinitions="Auto,*" ColumnSpacing="12">
+                                        <TextBlock Text="{Binding MasksLabel}" VerticalAlignment="Top" />
+                                        <TextBox Grid.Column="1" Text="{Binding MasksText}" AcceptsReturn="True" Height="70" />
+                                    </Grid>
+                                </StackPanel>
+                            </TabItem>
+                            <TabItem Header="Brute">
+                                <StackPanel Spacing="10" Margin="4,8">
+                                    <Grid ColumnDefinitions="Auto,*,Auto,Auto,Auto,Auto" ColumnSpacing="12" RowSpacing="8">
+                                        <TextBlock Grid.Row="0" Text="{Binding CharsetLabel}" VerticalAlignment="Center" />
+                                        <TextBox Grid.Row="0" Grid.Column="1" Text="{Binding Charset}" PlaceholderText="?l?d" />
+                                        <TextBlock Grid.Row="0" Grid.Column="2" Text="{Binding MinLenLabel}" VerticalAlignment="Center" />
+                                        <NumericUpDown Grid.Row="0" Grid.Column="3" Minimum="1" Maximum="128" Value="{Binding MinLen}" Width="90" />
+                                        <TextBlock Grid.Row="0" Grid.Column="4" Text="{Binding MaxLenLabel}" VerticalAlignment="Center" />
+                                        <NumericUpDown Grid.Row="0" Grid.Column="5" Minimum="1" Maximum="128" Value="{Binding MaxLen}" Width="90" />
+                                    </Grid>
+                                </StackPanel>
+                            </TabItem>
+                            <TabItem Header="Hybrid">
+                                <StackPanel Spacing="10" Margin="4,8">
+                                    <Grid ColumnDefinitions="Auto,*,Auto" ColumnSpacing="12">
+                                        <TextBlock Text="{Binding DictionaryLabel}" VerticalAlignment="Center" />
+                                        <TextBox Grid.Column="1" Text="{Binding DictionaryPath}" PlaceholderText="Select a dictionary file" />
+                                        <Button Grid.Column="2" Content="{Binding BrowseLabel}" Command="{Binding BrowseDictionaryCommand}" />
+                                    </Grid>
+                                    <Grid ColumnDefinitions="Auto,*" ColumnSpacing="12">
+                                        <TextBlock Text="{Binding RulesLabel}" VerticalAlignment="Top" />
+                                        <StackPanel Grid.Column="1" Spacing="6">
+                                            <TextBox Text="{Binding RulesText}" AcceptsReturn="True" Height="70"
+                                                     PlaceholderText="capitalize|append:123" />
+                                            <WrapPanel>
+                                                <Button Content="identity" Command="{Binding AddRuleCommand}" CommandParameter="identity" Margin="0,0,6,4" />
+                                                <Button Content="lower" Command="{Binding AddRuleCommand}" CommandParameter="lower" Margin="0,0,6,4" />
+                                                <Button Content="upper" Command="{Binding AddRuleCommand}" CommandParameter="upper" Margin="0,0,6,4" />
+                                                <Button Content="capitalize" Command="{Binding AddRuleCommand}" CommandParameter="capitalize" Margin="0,0,6,4" />
+                                                <Button Content="reverse" Command="{Binding AddRuleCommand}" CommandParameter="reverse" Margin="0,0,6,4" />
+                                            </WrapPanel>
+                                        </StackPanel>
+                                    </Grid>
+                                    <Grid ColumnDefinitions="Auto,*,Auto,*" ColumnSpacing="12">
+                                        <TextBlock Text="{Binding PrefixMaskLabel}" VerticalAlignment="Center" />
+                                        <TextBox Grid.Column="1" Text="{Binding PrefixMask}" />
+                                        <TextBlock Grid.Column="2" Text="{Binding SuffixMaskLabel}" VerticalAlignment="Center" />
+                                        <TextBox Grid.Column="3" Text="{Binding SuffixMask}" />
+                                    </Grid>
+                                </StackPanel>
+                            </TabItem>
+                        </TabControl>
+
+                        <Grid ColumnDefinitions="Auto,*,Auto" RowDefinitions="Auto,Auto,Auto" ColumnSpacing="12" RowSpacing="10">
+                            <TextBlock Grid.Row="0" Text="{Binding ArchiveLabel}" VerticalAlignment="Center" />
+                            <TextBox Grid.Row="0" Grid.Column="1" Text="{Binding ArchivePath}" PlaceholderText="Select, drop, or type an encrypted archive" />
+                            <Button Grid.Row="0" Grid.Column="2" Content="{Binding BrowseLabel}" Command="{Binding BrowseArchiveCommand}" />
+
+                            <TextBlock Grid.Row="1" Text="{Binding ThreadsLabel}" VerticalAlignment="Center" />
+                            <ComboBox Grid.Row="1" Grid.Column="1" ItemsSource="{Binding ThreadOptions}" SelectedItem="{Binding Threads}" />
+                            <Button Grid.Row="1" Grid.Column="2" Content="{Binding InspectLabel}" Command="{Binding InspectArchiveCommand}" />
+
+                            <TextBlock Grid.Row="2" Text="{Binding CheckpointLabel}" VerticalAlignment="Center" />
+                            <TextBox Grid.Row="2" Grid.Column="1" Text="{Binding CheckpointPath}" />
+                            <Button Grid.Row="2" Grid.Column="2" Content="{Binding BrowseLabel}" Command="{Binding BrowseCheckpointCommand}" />
+                        </Grid>
+
+                        <Expander Header="{Binding AdvancedLabel}">
+                            <StackPanel Spacing="10" Margin="4,8">
+                                <Grid ColumnDefinitions="Auto,*" ColumnSpacing="12">
+                                    <TextBlock Text="{Binding CustomLabel}" VerticalAlignment="Top" />
+                                    <StackPanel Grid.Column="1">
+                                        <TextBox Text="{Binding Custom0}" PlaceholderText="?1" />
+                                        <TextBox Text="{Binding Custom1}" PlaceholderText="?2" />
+                                        <TextBox Text="{Binding Custom2}" PlaceholderText="?3" />
+                                        <TextBox Text="{Binding Custom3}" PlaceholderText="?4" />
+                                    </StackPanel>
+                                </Grid>
+                                <Grid ColumnDefinitions="Auto,*" ColumnSpacing="12">
+                                    <TextBlock Text="{Binding EncodingLabel}" VerticalAlignment="Center" />
+                                    <ComboBox Grid.Column="1" ItemsSource="{Binding EncodingOptions}" SelectedItem="{Binding Encoding}" />
+                                </Grid>
+                                <CheckBox Content="{Binding StrictLabel}" IsChecked="{Binding Strict}" />
+                                <CheckBox Content="{Binding RarNoFastRejectLabel}" IsChecked="{Binding RarNoFastReject}" />
+                                <CheckBox Content="{Binding ResumeLabel}" IsChecked="{Binding ResumeCheckpoint}" IsEnabled="{Binding CanUseResume}" />
+                                <TextBlock Text="{Binding CheckpointNoticeText}" IsVisible="{Binding HasCheckpointNotice}"
+                                           Foreground="{DynamicResource SystemControlForegroundAccentBrush}" TextWrapping="Wrap" />
+                                <Button Content="Do not use old checkpoint" Command="{Binding IgnoreCheckpointCommand}"
+                                        IsVisible="{Binding HasCheckpointNotice}" />
+                            </StackPanel>
+                        </Expander>
+
+                        <TextBlock Text="{Binding ArchiveInfoText}" TextWrapping="Wrap" />
+                        <TextBlock Text="{Binding SetupErrorText}" Foreground="{DynamicResource SystemControlErrorTextForegroundBrush}"
+                                   IsVisible="{Binding HasSetupError}" TextWrapping="Wrap" />
+
+                        <StackPanel Orientation="Horizontal" Spacing="10">
+                            <Button Content="{Binding EstimateLabel}" Command="{Binding EstimateCommand}" />
+                            <Button Content="{Binding StartLabel}" Command="{Binding StartCommand}" Classes="accent" />
+                            <Button Content="{Binding RefreshLabel}" Command="{Binding RefreshCommand}" />
+                            <Button Content="{Binding ThemeLabel}" Command="{Binding ToggleThemeCommand}" />
+                            <Button Content="{Binding LanguageLabel}" Command="{Binding ToggleLanguageCommand}" />
+                        </StackPanel>
+
+                        <TextBlock Text="{Binding EstimateText}" IsVisible="{Binding HasEstimate}" TextWrapping="Wrap" />
+                        <TextBlock Text="{Binding EstimateWarningText}" Foreground="{DynamicResource SystemControlErrorTextForegroundBrush}"
+                                   IsVisible="{Binding HasEstimateWarning}" TextWrapping="Wrap" />
+                        <CheckBox Content="{Binding EstimateAckLabel}" IsChecked="{Binding EstimateAccepted}"
+                                  IsVisible="{Binding HasEstimateWarning}" />
+
+                        <Border Padding="12" CornerRadius="8" Background="{DynamicResource ThemeControlLowBrush}">
+                            <StackPanel Spacing="6">
+                                <TextBlock Text="{Binding KernelStatusText}" FontWeight="SemiBold" />
+                                <TextBlock Text="{Binding ProductText}" />
+                                <TextBlock Text="{Binding VersionText}" />
+                                <TextBlock Text="{Binding IntegrityText}" />
+                                <TextBlock Text="{Binding SidecarText}" />
+                                <TextBlock Text="{Binding LibraryPathText}" Opacity="0.7" TextTrimming="CharacterEllipsis" />
+                            </StackPanel>
+                        </Border>
+                    </StackPanel>
+                </ScrollViewer>
+            </TabItem>
+
+            <TabItem Header="{Binding RunHeader}" IsEnabled="{Binding IsRunStage}">
+                <Grid RowDefinitions="Auto,Auto,*" ColumnDefinitions="*,*" ColumnSpacing="16" RowSpacing="14" Margin="8">
+                    <StackPanel Grid.ColumnSpan="2" Spacing="8">
+                        <TextBlock Text="{Binding RunStateText}" FontSize="18" FontWeight="SemiBold" />
+                        <ProgressBar Minimum="0" Maximum="100" Value="{Binding ProgressPercent}" Height="10" />
+                        <TextBlock Text="{Binding ProgressText}" />
+                    </StackPanel>
+                    <WrapPanel Grid.Row="1" Grid.ColumnSpan="2" Orientation="Horizontal">
+                        <Button Content="{Binding PauseLabel}" Command="{Binding PauseCommand}" Margin="0,0,8,8" />
+                        <Button Content="{Binding RunResumeLabel}" Command="{Binding ResumeCommand}" Margin="0,0,8,8" />
+                        <Button Content="{Binding StopLabel}" Command="{Binding StopCommand}" Margin="0,0,8,8" />
+                    </WrapPanel>
+                    <Border Grid.Row="2" Grid.Column="0" Padding="12" CornerRadius="8" Background="{DynamicResource ThemeControlLowBrush}">
+                        <DockPanel>
+                            <TextBlock DockPanel.Dock="Top" Text="{Binding LogLabel}" FontWeight="SemiBold" Margin="0,0,0,8" />
+                            <ScrollViewer VerticalScrollBarVisibility="Auto">
+                                <ItemsControl ItemsSource="{Binding Log}" />
+                            </ScrollViewer>
+                        </DockPanel>
+                    </Border>
+                    <Border Grid.Row="2" Grid.Column="1" Padding="12" CornerRadius="8" Background="{DynamicResource ThemeControlLowBrush}">
+                        <StackPanel Spacing="8">
+                            <TextBlock Text="Run information" FontWeight="SemiBold" />
+                            <TextBlock Text="{Binding ArchivePath}" TextWrapping="Wrap" />
+                            <TextBlock Text="{Binding DictionaryPath}" TextWrapping="Wrap" IsVisible="{Binding IsDictionaryMode}" />
+                            <TextBlock Text="{Binding ResumeStatusText}" TextWrapping="Wrap" IsVisible="{Binding HasCheckpointNotice}" />
+                            <TextBlock Text="{Binding CheckpointText}" TextWrapping="Wrap" />
+                            <TextBlock Text="{Binding ArchiveInfoText}" TextWrapping="Wrap" />
+                        </StackPanel>
+                    </Border>
+                </Grid>
+            </TabItem>
+
+            <TabItem Header="{Binding ResultHeader}" IsEnabled="{Binding IsResultStage}">
+                <StackPanel Spacing="14" Margin="8">
+                    <TextBlock Text="{Binding ResultText}" FontSize="20" FontWeight="SemiBold" TextWrapping="Wrap" />
+                    <TextBlock Text="{Binding PasswordText}" FontSize="24" FontWeight="SemiBold"
+                               IsVisible="{Binding HasPassword}" TextWrapping="Wrap" />
+                    <TextBlock Text="{Binding PasswordHex}" IsVisible="{Binding HasPassword}" TextWrapping="Wrap" Opacity="0.7" />
+                    <TextBlock Text="{Binding CheckpointText}" TextWrapping="Wrap" />
+                    <WrapPanel Orientation="Horizontal">
+                        <Button Content="{Binding CopyPasswordLabel}" Command="{Binding CopyPasswordCommand}" Margin="0,0,8,8" />
+                        <Button Content="{Binding OpenFolderLabel}" Command="{Binding OpenFolderCommand}" Margin="0,0,8,8" />
+                        <Button Content="{Binding ResetLabel}" Command="{Binding ResetCommand}" Margin="0,0,8,8" />
+                    </WrapPanel>
+                    <Border Padding="12" CornerRadius="8" Background="{DynamicResource ThemeControlLowBrush}">
+                        <ScrollViewer MaxHeight="260" VerticalScrollBarVisibility="Auto">
+                            <ItemsControl ItemsSource="{Binding Log}" />
+                        </ScrollViewer>
+                    </Border>
+                </StackPanel>
+            </TabItem>
+        </TabControl>
+
+        <TextBlock Grid.Row="2" Text="{Binding ErrorText}" Foreground="{DynamicResource SystemControlErrorTextForegroundBrush}"
+                   IsVisible="{Binding HasError}" TextWrapping="Wrap" />
+    </Grid>
+</Window>
