@@ -2,8 +2,8 @@
 
 - 分支：`feat/w2-hashcat-spike`（暂不创建）
 - 角色：planner、core-engineer、qa、reviewer
-- 状态：**已推迟，W2 不启动**
-- 决定：GPU 加速不是 W1 准出或 W2 准入条件；W2 先完成 CPU 快筛、攻击与批量，W2 退出后重新评审
+- 状态：**Deferred；W4 启动前评审**
+- 决定：GPU 加速不是 W1/W2 准出条件；W4 随包策略见 ADR-0004，是否启用 GPU 加速后端仍需独立评审
 
 ## 设计目标
 

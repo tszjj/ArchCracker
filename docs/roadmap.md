@@ -92,7 +92,7 @@
 - CI/MSRV/许可门禁全绿；W2-001 GPU Deferred，不阻塞准入；GUI/移动端不提前引入。
 
 - [x] RAR 外部引擎：检测 `UnRAR.exe`/`unrar`；调用协议；错误映射；许可说明（W1-003；RAR4/RAR5 已验证；Full 随包 W4）
-- [ ] **Deferred（W2 不启动）** hashcat GPU 后端 spike；W2 退出后重新评审（见 `docs/tasks/W2-001-hashcat-spike.md`）
+- [ ] **Deferred（W4 启动前评审）** hashcat GPU 后端 spike；W4 随包策略见 ADR-0004（见 `docs/tasks/W2-001-hashcat-spike.md`）
 - [x] 分卷：7z/ZIP `.001` 拼接；RAR 交外部引擎；缺卷检测（W1-005；PKZIP `.z01` 明确不支持）
 - [x] SFX：PE overlay 扫描；数据区偏移（W1-005；7z/ZIP/RAR）
 - [x] 快筛：ZIP verifier、RAR5 check、7z 头 CRC/首块；严格模式（W2-007）
@@ -114,27 +114,27 @@
 
 ---
 
-## W3 桌面 GUI（3–4 周）
+## W3 桌面 GUI（已签核 GO，2026-11-29）
 
-**目标**：Windows 图形界面可用，C ABI 冻结 v1。
+**结果**：Windows x64 Avalonia GUI 与 C ABI v1 已交付；详见 [`W3-SIGNOFF.md`](W3-SIGNOFF.md)（有条件 GO）。
 
-- [ ] `acx-ffi`：句柄/错误码/回调/JSON 配置；panic 隔离；C 头稳定
-- [ ] Avalonia 12 工程：MVVM、拖放、模式页、进度/ETA、暂停/停止
-- [ ] 结果：密码展示/复制、报告导出；不自动解压
-- [ ] 预检/错误提示：缺卷/损坏/未加密/不支持
-- [ ] 进度回调限流 10 Hz；UI 不卡
-- [ ] 崩溃隔离：进程内 DLL + sidecar 开关
-- [ ] Windows 打包：MSIX/Inno + 代码签名（EV 可选）
-- [ ] zh/en i18n、键盘/读屏基础
+- [x] `acx-ffi`：句柄/错误码/回调/状态/估算；panic 隔离；C 头稳定；additive `acx_inspect`/`acx_stats`
+- [x] Avalonia 12 工程：MVVM、拖放、四种攻击模式、进度/ETA、暂停/停止
+- [x] 结果：密码展示/复制、统计文本报告导出；不自动解压
+- [x] 预检/错误提示：缺卷/损坏/未加密/不支持/断点拒绝
+- [x] 进度回调限流 10 Hz；UI 不卡；停止请求 ≤200 ms
+- [x] 进程内 DLL 主路径；sidecar 仅配置预留，不实现真实进程
+- [ ] Windows 安装包与代码签名归 W4，不属于 W3
+- [x] zh/en i18n、键盘/自动化名称基础；高 DPI 人工双版本记录列为未验证
 
 **退出标准**
 
-- 双击安装/免安装可运行；
-- 拖放→开始→找到→解压全流程；
-- UI 取消/暂停不阻塞；
-- 崩溃转储可定位。
+- W3 §4 八条准出标准全部有证据；未验证项显式列出；
+- GUI 可启动并完成 Setup/Run/Result 主流程；
+- ZIP/7z/RAR 与 CLI 差分一致；
+- UI 取消/暂停不阻塞；日志/报告/诊断不泄露密码。
 
-**Agent 分工**：frontend-engineer（Avalonia）+ core-engineer（FFI）+ qa（UI 冒烟）。
+**Agent 分工**：frontend-engineer（Avalonia）+ core-engineer（FFI）+ qa（UI 冒烟）+ release-engineer（签核）。
 
 ---
 

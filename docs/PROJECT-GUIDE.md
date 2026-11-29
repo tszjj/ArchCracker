@@ -1,4 +1,4 @@
-# ArchCracker 项目全景与开发指引
+﻿# ArchCracker 项目全景与开发指引
 
 > 最后更新：2026-11-29 · 阶段：**W1/W2 已签核；W3 Windows GUI 已签核 GO（有条件），PR #41 CI 7/7；W4 待启动**
 >
@@ -80,11 +80,15 @@ ArchCracker 是一个**只做授权恢复**的压缩包密码恢复工具：
 │  ├─ cross-platform.md                   # 五平台差异与后续策略（Deferred）
 │  ├─ licensing.md                        # Apache-2.0 + 第三方 + RAR/hashcat 边界
 │  ├─ GITHUB.md                           # 仓库设置手册
-│  ├─ adr/                                # 0001 Rust、0002 前端拆分、0003 RAR、0004 Full 随包
-│  ├─ tasks/                              # W1-001/002/003/003b/003c/004/005/006、W2-001 任务与证据
-│  ├─ benchmarks/                         # ZIP 基线、RAR 预检缓存基准
+│  ├─ adr/                                # 架构决策记录
+│  ├─ tasks/                              # 当前任务：W2-001 hashcat W4 输入
+│  ├─ benchmarks/                         # 当前引用的 W1 正式基准（W1-008/009/010）
+│  ├─ archive/                            # W1–W3 已完成阶段的历史文档
+│  │  ├─ W1/{tasks,benchmarks}/           # W1 任务与非正式基线
+│  │  ├─ W2/{tasks,benchmarks}/           # W2 任务与历史基准
+│  │  └─ W3/{tasks,audit}/                # W3 任务、早期大纲与后端审计
 │  ├─ agents/                             # Agent 协作规范 + 7 个角色提示词
-│  └─ analysis/legacy-tools.md            # 三款旧工具的静态分析（内部研究，不执行样本）
+│  └─ analysis/                           # 工具与可行性研究（内部资料）
 │
 ├─ scripts/                               # bootstrap/check-env/env/make-architecture
 ├─ tests/                                 # 目前仅 README；语料/向量/差分/模糊测试为 P1 计划
@@ -137,53 +141,33 @@ ArchCracker 是一个**只做授权恢复**的压缩包密码恢复工具：
 | [docs/licensing.md](licensing.md) | 依赖登记、RAR/hashcat 边界、商店/发布合规 |
 | [docs/GITHUB.md](GITHUB.md) | 仓库/分支保护/Actions/发布设置手册 |
 
-### 4.4 任务、证据与研究
+### 4.4 现行任务、证据与研究
 
 | 文件 | 内容 | 状态 |
 |---|---|---|
-| [W1-001 ZIP + 字典 + CLI](tasks/W1-001-zip-dict.md) | ZipCrypto、字典、多线程 CLI | 完成 |
-| [W1-002 WinZip AES](tasks/W1-002-aes-zip.md) | AES-128/192/256、AE-1/AE-2 验证 | 完成 |
-| [W1-003 RAR 外部引擎](tasks/W1-003-rar-external.md) | UnRAR 进程调用、整包 `t`、错误映射 | 完成 |
-| [W1-003b RAR 预检缓存](tasks/W1-003b-rar-preflight-cache.md) | factory 缓存 `ArchiveInfo`，去掉每 worker 预检 | 完成 |
-| [W1-003c RAR4 `-ma4`](tasks/W1-003c-rar4-ma4.md) | RAR4 预检/退出码适配与端到端验证 | 完成 |
-| [W1-004 7z AES/头加密/首块](tasks/W1-004-sevenz.md) | `sevenz-rust2`、AES-256、`-mhe=on`、首块探测、CLI | 完成（PR #10 已合并） |
-| [W1-005 分卷/SFX](tasks/W1-005-volumes-sfx.md) | `.001/.0001`、`.partN.rar`、SFX、缺卷/截断/损坏分类 | 完成（PR #11 已合并） |
-| [W1-006 运行控制与断点续跑](tasks/W1-006-run-control-resume.md) | 暂停/继续、停止/取消、检查点、`--resume` | 完成（PR #12 已合并；1 GB 矩阵已测） |
-| [W1-007 流式字典](tasks/W1-007-streaming-dictionary.md) | 有界内存、编码、CandidateSource、resume | 完成（PR #13 已合并；reviewer APPROVE） |
-| [W1-008 正式基准](tasks/W1-008-benchmark.md) | 1M × 1GB ZIP/7z/RAR | 完成（PR #14 已合并；准出数字见 W1-010） |
-| [W1-009 RAR5 快筛](tasks/W1-009-rar5-fast-check.md) | 进程内 check + 外部确认 | 完成（PR #15 已合并；法务复核附条件通过） |
-| [W1-010 准出硬化](tasks/W1-010-w1-hardening.md) | ZIP 10⁷、暂停/停止矩阵、签核 | 完成（[W1-SIGNOFF](W1-SIGNOFF.md)） |
-| [W1 评估（归档）](archive/W1-ASSESSMENT.md) | W1 交付物与 W2 准入意见 | 历史记录；现行状态见 W1-SIGNOFF |
-| [W2 计划](W2-PLAN.md) | W2 工作包/顺序/退出标准 | 已批准启动（W1 signoff 2026-11-26） |
-| [W2-002 掩码需求](tasks/W2-002-mask-requirements.md) | 表达式约定、限值、空间/时间估算、24h 容量、checkpoint 指纹 | 首版完成（PR #23） |
-| [W2-002 基准](benchmarks/W2-002.md) | 1M 掩码 / ZIP 回归 | 已记录 |
-| [W2-003 暴力/键空间](tasks/W2-003-brute-keyspace.md) | 字符集 + 长度区间、短密码优先、`usize` 决策、schema v2 复用 | 首版完成（PR #26） |
-| [W2-003a 空间估算](tasks/W2-003a-space-estimate.md) | 水位位图/在飞批次/峰值估算、mask/brute 回填、hybrid 复用 | 首版完成（PR #28） |
-| [W2-004 混合/规则](tasks/W2-004-hybrid-rules.md) | 规则语法、字典×变体二维候选源、复合指纹、schema v2 复用 | 首版完成（PR #28） |
-| [W2-005 批量任务/包间复用](tasks/W2-005-batch-jobs.md) | 任务清单、失败隔离、独立断点、有限并行、授权密码复用 | 首版完成（PR #30 已合并） |
-| [W2-006 编码变体与严格模式](tasks/W2-006-encoding-strict.md) | 非 ASCII 编码变体、严格模式开关、编码/快筛计数 | 首版完成（PR #33 已合并） |
-| [W2-007 CPU 快筛补全](tasks/W2-007-cpu-fast-filters.md) | 统一快筛契约、ZIP/AES verifier 计数、7z 指标、RAR4 `-hp` no-go、严格模式覆盖、快筛计数 | 已合入 `main`（PR #36，merge `c4cdbc2`）；全量差分/1M 基准留 W2-008 |
-| [W2-008 语料/差分/基准](tasks/W2-008-corpus-differential-benchmark.md) | 语料生成脚本、oracle 差分、W2-007 判据证据、1M 基准、Windows 全栈验证 | 本地验证完成（2026-11-28）；证据见 [W2-008 基准](benchmarks/W2-008.md)；CI 待恢复 |
-| [开发进度归档（2026-11-28）](DEV-ARCHIVE-2026-11-28.md) | W1→W2-007 冻结快照、本地开发约定、Windows 全栈验证清单 | 本地分支 `docs/local-dev-w2-008`，未推送远端 |
-| [W3 阶段目标划分](W3-PLAN.md) | W3-001…W3-006 切片、准出标准、角色与 W4 边界 | W3-001…W3-006 已验收，W3 GO（有条件）；PR #41 CI 7/7；分支 `windows-gui` |
-| [W3-001 C ABI v1](tasks/W3-001-cabi-v1.md) | `acx.h` v1、FFI 薄层、回调/状态/错误、C/C# smoke | 本地验证完成（2026-11-28） |
-| [W3-002 Avalonia 工程与 NativeBridge](tasks/W3-002-avalonia-shell.md) | .NET 10/Avalonia 12、MVVM、NativeBridge、主题/i18n、16 个 shell 测试 | 本地与 CI 验证完成（2026-11-28） |
-| [W3-003 Setup/Run/Result](tasks/W3-003-setup-run-result.md) | ZIP 字典垂直切片、运行控制、审计 P2 影响分析 | 已验收（2026-11-28），35 tests + PR #40 CI 7/7（run `46141238867`）；连续运行 bug 已修复 |
-| [W3-004 攻击模式扩展](tasks/W3-004-attack-modes-recovery.md) | 四种攻击模式、估算门禁、encoding/strict、checkpoint/resume、审计 P2 影响分析 | 已验收（2026-11-29），61 tests + PR #40 CI 7/7（run `46178149170`） |
-| [W3-005 报告体验](tasks/W3-005-report-experience.md) | 统计 ABI、Run/Result 报告、错误分类、日志脱敏、键盘/高 DPI/无障碍 | 已验收（2026-11-29），PR #41 CI 7/7 |
-| [W3-006 稳定与签核](tasks/W3-006-stability-signoff.md) | sidecar 配置预留、诊断脱敏、性能/UI 冒烟、CI 与签核 | 已验收（2026-11-29），87 tests + PR #41 CI 7/7 |
-| [W3 阶段签核](W3-SIGNOFF.md) | W3-PLAN §4 八条准出标准、证据、未验证项与 GO/NO-GO | GO（有条件签核，2026-11-29）；PR #41 run `46228197383` 7/7 |
-| [CL-W3-001](CL-W3-001.md) | W3-001 变更说明、影响范围、风险与回滚方案 | 已创建，随评审修复更新 |
-| [C ABI v1 兼容扩展登记](ABI-EXTENSIONS.md) | v1 冻结边界、`acx_inspect` / `ACX_ERR_CHECKPOINT` / `acx_stats` 扩展登记、V2 规划条件 | 登记稿（2026-11-29）；`ACX_ABI_VERSION=1`，V2 待多平台完成后规划 |
-| [W3 Windows GUI 设计大纲](tasks/W3-windows-gui-outline.md) | Avalonia 12 架构、模块、C ABI v1、交互规范、优先级 | 设计大纲（2026-11-28）；分支 `windows-gui` |
-| [W2-001 hashcat GPU spike](tasks/W2-001-hashcat-spike.md) | ZIP AES/RAR5 提 hash + 外部 hashcat + CPU 回退 | **Deferred（W2 不启动）** |
-| [docs/benchmarks/w1-zipcrypto.md](benchmarks/w1-zipcrypto.md) | ZIP 字典吞吐非正式基线 | 已记录 |
-| [docs/benchmarks/w1-rar-preflight.md](benchmarks/w1-rar-preflight.md) | RAR 预检缓存前后对比 | 已记录 |
+| [文档归档区索引](archive/README.md) | W1–W3 历史文档的目录、事实源边界与引用规则 | 现行索引；归档内容仅作追溯 |
+| [W2-001 hashcat GPU spike](tasks/W2-001-hashcat-spike.md) | ZIP AES/RAR5 提 hash + 外部 hashcat + CPU 回退 | **Deferred（W2 不启动；W4 启动前评审）** |
+| [W1-008 基准](benchmarks/W1-008.md) | 1M × 1GB ZIP/7z/RAR 早期 oracle 基线 | 当前引用；准出数字以 W1-010 为准 |
+| [W1-009 基准](benchmarks/W1-009.md) | RAR5 快筛吞吐与回退边界 | 当前引用 |
+| [W1-010 基准](benchmarks/W1-010.md) | ZIP 10⁷、暂停/停止与 4096 窗口准出数字 | 当前事实源 |
 | [docs/analysis/legacy-tools.md](analysis/legacy-tools.md) | 三款旧工具的静态分析、历史架构参考 | 内部研究；不执行样本 |
 | [docs/agents/README.md](agents/README.md) | 多 Agent 角色、任务包、交接、反模式 | 协作入口 |
 | [docs/agents/POOL.md](agents/POOL.md) | 角色槽位、复用/新建判据、上下文预算、并发与生命周期 | 派发子智能体前 |
-| [tests/README.md](../tests/README.md) | 语料/向量/差分/模糊测试计划 | 目前仅目录说明 |
+| [tests/README.md](../tests/README.md) | 语料/向量/差分/模糊测试计划 | 测试目录说明 |
 | [third_party/README.md](../third_party/README.md) | 随包二进制 manifest/哈希策略 | 无实际二进制 |
+
+### 4.5 W1–W3 归档文档
+
+以下文档保留作为阶段过程与签核证据；当前状态以签核文件、架构文档和本文为准。完整索引见 [archive/README.md](archive/README.md)。
+
+| 分组 | 内容 | 状态 |
+|---|---|---|
+| W1 任务记录 | `archive/W1/tasks/W1-001…W1-010` | 历史交付记录；准出以 W1-SIGNOFF 为准 |
+| W1 历史评估与非正式基线 | archive/W1/W1-ASSESSMENT.md、archive/W1/benchmarks/ | 历史追溯；准出数字以 benchmarks/W1-010.md 为准 |
+| W2 任务记录 | archive/W2/tasks/W2-002…W2-008 | 历史交付记录；准出以 W2-SIGNOFF 为准 |
+| W2 历史基准与冻结快照 | archive/W2/benchmarks/、archive/W2/W2-CL-007.md、archive/W2/W2-DEV-ARCHIVE-2026-11-28.md | 历史追溯；W2-SIGNOFF 保留引用 |
+| W3 任务与早期设计 | archive/W3/tasks/W3-001…W3-006、archive/W3/tasks/W3-windows-gui-outline.md | 历史交付记录；准出以 W3-SIGNOFF 为准 |
+| W3 后端审计 | archive/W3/audit/W3-AUDIT-backend-2026-11-28.md | 历史审计；修复状态以任务记录与签核为准 |
 
 ## 5. 开发进度
 
@@ -204,7 +188,7 @@ ArchCracker 是一个**只做授权恢复**的压缩包密码恢复工具：
 | 切片 | 状态 | 说明 |
 |---|---|---|
 | ZIP ZipCrypto + 字典 + 多线程 CLI | ✅ 完成 | W1-001；命中由 ZIP 引擎完整验证 |
-| ZIP WinZip AES-128/192/256 | ✅ 完成 | W1-002；AE-1/AE-2；7-Zip 差分待补 |
+| ZIP WinZip AES-128/192/256 | ✅ 完成 | W1-002；AE-1/AE-2；差分见 W1-008 |
 | RAR5 外部 UnRAR | ✅ 完成 | W1-003；整包 `t`，密码走 stdin；RAR5 已端到端验证 |
 | RAR4 外部 UnRAR | ✅ 完成 | W1-003c；WinRAR 6.24 生成 `-ma4` 样本；文件加密/未加密自动测试，`-hp` 头加密手工验证 |
 | RAR 预检缓存 | ✅ 完成 | W1-003b；`-t N` 不再产生 `2N` 次重复预检 |
@@ -252,7 +236,7 @@ cargo run -p acx-cli -- batch jobs.toml --max-parallel 2 --reuse-found
 
 - PKZIP spanned `.z01/.z02`（明确报不支持）；
 - 异常 SFX 布局、stub 超过 32 MiB；
-- CPU 快筛补全（[W2-007](tasks/W2-007-cpu-fast-filters.md)，已合入 main（PR #36）；全量差分/1M 基准归 W2-008）；
+- CPU 快筛补全（[W2-007](archive/W2/tasks/W2-007-cpu-fast-filters.md)，已合入 main（PR #36）；全量差分/1M 基准归 W2-008）；
 - `--mask-file`、`?b`、`--export-dictionary`、`--increment`；
 - 跨运行跳过已命中的批量任务（首版无批量状态文件；中断任务按各自断点续跑）；
 - GPU/hashcat 加速（W2-001 Deferred，W2 不启动）；
@@ -311,29 +295,29 @@ W1 已完成签核（[W1-SIGNOFF](W1-SIGNOFF.md)，2026-11-26）；W2 按 [W2 �
 
 按依赖和风险排序：
 
-1. **W1-004：7z 引擎** — ✅ 已完成（见 [W1-004](tasks/W1-004-sevenz.md)）
+1. **W1-004：7z 引擎** — ✅ 已完成（见 [W1-004](archive/W1/tasks/W1-004-sevenz.md)）
    - `sevenz-rust2` 读取、AES-256、可选头加密；
    - 选择最小可验证块/首块探测；
    - CLI 按 magic 分发；与 7-Zip CLI 做差分 oracle；
    - 测试：明文、AES、头加密、错误密码、空包、损坏。
-2. **W1-005：分卷/SFX 与预检完整化** — ✅ 已完成（见 [W1-005](tasks/W1-005-volumes-sfx.md)）
+2. **W1-005：分卷/SFX 与预检完整化** — ✅ 已完成（见 [W1-005](archive/W1/tasks/W1-005-volumes-sfx.md)）
    - ZIP `.zip.001`、7z `.7z.001`、RAR `.partN`/`.r00`；
    - PE overlay 扫描与数据偏移；
    - 缺卷/截断/损坏分类，CLI 明确提示；
    - PKZIP `.z01` 明确报不支持。
-3. **W1-006：运行控制与断点续跑（合并 epic）** — ✅ 已完成（见 [W1-006](tasks/W1-006-run-control-resume.md)）
+3. **W1-006：运行控制与断点续跑（合并 epic）** — ✅ 已完成（见 [W1-006](archive/W1/tasks/W1-006-run-control-resume.md)）
    - `RunControl`：暂停/继续、优雅/强制停止、外部子进程取消；
    - 连续完成批次水位；检查点原子写；`--resume` 指纹校验；
    - 归档/字典/参数不一致拒绝续跑；硬杀恢复 ≤4096 候选窗口。
-4. **W1-007：流式字典与候选源** — ✅ 已完成（见 [W1-007](tasks/W1-007-streaming-dictionary.md)）
+4. **W1-007：流式字典与候选源** — ✅ 已完成（见 [W1-007](archive/W1/tasks/W1-007-streaming-dictionary.md)）
    - 有界内存、编码识别、批次源、检查点续跑；reviewer APPROVE。
 5. **W1-008：正式基准（已完成）**
    - 1M 字典 × 1GB ZIP/7z/RAR；记录 p/s、CPU、内存、ETA 误差；
    - 结果写入 [W1-008 基准报告](benchmarks/W1-008.md)；准出数字以 [W1-010](benchmarks/W1-010.md) 为准。
 6. **W1-009：RAR5 快速校验（已完成：reviewer + 法务复核）**
    - 进程内 check 快筛，外部 `UnRAR t` 复核；报告见 [W1-009](benchmarks/W1-009.md)。
-7. **W1-010：准出硬化** — ✅ 已完成：ZIP 10⁷、暂停/停止矩阵、当前窗口复测、PR 签核；见 [W1-010](tasks/W1-010-w1-hardening.md) 与 [W1-SIGNOFF](W1-SIGNOFF.md)。
-8. **W2：CPU 攻击面（进行中）** — W2-002 掩码、W2-003 暴力、W2-003a 空间估算、W2-004 混合/规则、W2-005 批量、W2-006 编码/严格模式已完成（PR #23/#26/#28/#30/#33）；W2-007 快筛已合入（PR #36）；下一步 W2-008 语料/差分/基准；W2-001 GPU Deferred。
+7. **W1-010：准出硬化** — ✅ 已完成：ZIP 10⁷、暂停/停止矩阵、当前窗口复测、PR 签核；见 [W1-010](archive/W1/tasks/W1-010-w1-hardening.md) 与 [W1-SIGNOFF](W1-SIGNOFF.md)。
+8. **W2：CPU 攻击面（已签核）** — W2-002…W2-008 已完成并通过 W2-SIGNOFF（PR #23/#26/#28/#30/#33/#36/#38）；W2-001 GPU/hashcat Deferred，作为 W4 启动前评审输入。
 9. **W3：C ABI v1 + Avalonia GUI**；之后 W4 Full 安装包、W5 Beta。
 
 ## 7. 开发工作流

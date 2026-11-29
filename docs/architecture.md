@@ -27,7 +27,7 @@
 └──────────────────────────────┬───────────────────────────────────────┘
                                │  C ABI / JNI / NAPI
 ┌──────────────────────────────▼───────────────────────────────────────┐
-│ acx-ffi：不透明句柄、错误码、回调、JSON 配置、panic 隔离               │
+│ acx-ffi：不透明句柄、错误码、回调、状态/估算、panic 隔离                 │
 └──────────────────────────────┬───────────────────────────────────────┘
 ┌──────────────────────────────▼───────────────────────────────────────┐
 │ acx-core（Rust，纯逻辑，无 UI/平台 GUI 依赖）                          │
@@ -57,7 +57,7 @@
 结论来自 2026-11 的技术调研（见 ADR-0001）：
 
 - 7z：`sevenz-rust2` 支持 AES-256、加密头（0.6+）、COPY/LZMA/LZMA2/PPMd/BZip2/Deflate/Brotli/LZ4/ZSTD 与 BCJ2 等过滤器，Apache-2.0。本项目当前只启用 `aes256`/`bzip2`/`ppmd`；Deflate/Brotli/LZ4/ZSTD 未启用，遇到会报不支持。
-- ZIP：`zip` crate 具备 ZipCrypto 与 WinZip AES（AE-1/AE-2，AES-128/192/256）读取能力；W1-002 已实现候选验证，第三方 7-Zip 差分待补；多卷需自建容器层。
+- ZIP：`zip` crate 具备 ZipCrypto 与 WinZip AES（AE-1/AE-2，AES-128/192/256）读取能力；W1-002 已实现候选验证，差分证据见 W1-008；多卷需自建容器层。
 - RAR：解压用途由 UnRAR 许可允许；Windows Full 版随包**未修改的 `UnRAR.exe`**（仅进程），不把 unRAR 链接进主项目；hashcat 也仅外部进程。`unrar-rs` 仅本地实验，不是依赖。
 - 平台：Rust Android 为 Tier 2；`aarch64-unknown-linux-ohos` 为 Tier 2 with host tools，可用 OHOS clang 作为 linker。
 - 内存安全与 AI 可维护性显著优于 C++；性能上限高于 Go。
@@ -71,7 +71,7 @@
 | 格式 | 加密 | 读取/解密 | 分卷 | 备注 |
 |---|---|---|---|---|
 | 7z | AES-256、可选头加密 | `sevenz-rust2`（W1-004 已实现 AES/`-mhe=on`/首块 + 完整 CRC；7-Zip 26.04 差分） | W1-005 自建 `VolumeReader`（`.7z.001`/`.0001`） | SFX 扫描 PE overlay（W1-005） |
-| ZIP | ZipCrypto、WinZip AES-128/192/256 | `zip` + 自写容器层 | W1-005 `VolumeReader`（`.zip.001`）；PKZIP `.z01` 明确不支持 | AES 候选验证已实现（AE-1/AE-2）；7-Zip 差分待补；SFX 已支持简单 stub |
+| ZIP | ZipCrypto、WinZip AES-128/192/256 | `zip` + 自写容器层 | W1-005 `VolumeReader`（`.zip.001`）；PKZIP `.z01` 明确不支持 | AES 候选验证已实现（AE-1/AE-2）；差分见 W1-008；SFX 已支持简单 stub |
 | RAR4 | AES-128、头加密 | 外部 `UnRAR.exe`（Full 随包；W1-003/W1-003c 已端到端验证） | 外部引擎处理；W1-005 校验 `.partN`/`.r00` 并传第一分卷 | 仅进程，不链接；SFX 交外部引擎 |
 | RAR5 | AES-256、PBKDF2、头加密 | 外部 `UnRAR.exe`（Full 随包；W1-003 已端到端验证）+ 进程内 check 快筛（W1-009，仅否决） | 外部引擎处理；W1-005 校验 `.partN` 并传第一分卷；W1-009 快速拒绝错误候选 | 仅进程，不链接；快筛不实现解压/压缩 |
 | SFX | 继承底层 | W1-005 定位 PE overlay 后交引擎 | 同底层；PKZIP spanned 不支持 | 7z/ZIP 用偏移 Reader，RAR 交 UnRAR |
@@ -131,7 +131,7 @@ W1-003 已实现 `engines::external` + `archive::rar`：当前按 `ACX_UNRAR` �
 
 ### 5.2 v1（已实现）
 
-完整定义以 `core/crates/acx-ffi/include/acx.h` 为唯一事实源；实现位于 `core/crates/acx-ffi/src/lib.rs`。
+完整定义以 `core/crates/acx-ffi/include/acx.h` 为唯一事实源；实现位于 `core/crates/acx-ffi/src/lib.rs`。v1 之外的 additive 扩展统一登记在 [`ABI-EXTENSIONS.md`](ABI-EXTENSIONS.md)，当前包括 `acx_inspect`、`ACX_ERR_CHECKPOINT` 与 `acx_stats`。
 
 ```c
 #define ACX_ABI_VERSION 1
@@ -220,7 +220,7 @@ created_unix_ms=...
 - `--resume` 校验归档（含分卷列表）/字典/模式/总数，不匹配明确拒绝；
 - 锁是单进程 advisory lock，硬杀后由 `--resume` 清理。
 
-**W2-002 已实现（schema v2）**：`dictionary` 可选，新增 `attack_mode`/`attack_signature`；签名取规范化攻击描述的 SHA-256（`sha2` 已是既有依赖）。`completed_through/tried/total` 保持 u64，执行侧维持 usize。schema=1 检查点直接拒绝，不做半兼容读取。多 mask 的全局 watermark 按累计划分区间映射到 `(mask_i, local_index)`。详见 [W2-002 任务文档](tasks/W2-002-mask-requirements.md) §4.6。
+**W2-002 已实现（schema v2）**：`dictionary` 可选，新增 `attack_mode`/`attack_signature`；签名取规范化攻击描述的 SHA-256（`sha2` 已是既有依赖）。`completed_through/tried/total` 保持 u64，执行侧维持 usize。schema=1 检查点直接拒绝，不做半兼容读取。多 mask 的全局 watermark 按累计划分区间映射到 `(mask_i, local_index)`。详见 [W2-002 任务文档](archive/W2/tasks/W2-002-mask-requirements.md) §4.6。
 
 ## 7. 前端设计
 

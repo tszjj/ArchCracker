@@ -2,7 +2,7 @@
 
 - 状态：**Accepted（2026-11-26 法务复核完成，附边界条件）**
 - 日期：2026-11-26
-- 相关：`docs/licensing.md`、ADR-0003、ADR-0004、`docs/tasks/W1-009-rar5-fast-check.md`
+- 相关：`docs/licensing.md`、ADR-0003、ADR-0004、`docs/archive/W1/tasks/W1-009-rar5-fast-check.md`
 - 影响：`core/crates/acx-core/src/archive/rar5_verify.rs`、`archive/rar.rs`、`docs/benchmarks/W1-009.md`
 - 复核记录：按项目负责人 2026-11-26 确认，法务复核完成；结论为**有条件接受**。本记录是工程合规记录，不替代正式法律意见；发布前 release-engineer 按 §许可边界逐项复核。
 

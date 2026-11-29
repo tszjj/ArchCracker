@@ -4,7 +4,7 @@
 - **签核对象**：W1-001…W1-010
 - **基线**：`main` 合并 PR #10–#15 后（W1-009 merge `d9fa679`；签核文档单独提交）
 - **结论**：**W1 通过，允许进入 W2 规划/实现**
-- **W2 准入意见**：**GO**（历史评估已归档：[W1 评估](archive/W1-ASSESSMENT.md)）
+- **W2 准入意见**：**GO**（历史评估已归档：[W1 评估](archive/W1/W1-ASSESSMENT.md)）
 
 ## 1. 合并记录
 
@@ -40,7 +40,7 @@
 
 ```text
 STATUS: done
-CHANGED: docs/W1-SIGNOFF.md, docs/archive/W1-ASSESSMENT.md, docs/W2-PLAN.md,
+CHANGED: docs/W1-SIGNOFF.md, docs/archive/W1/W1-ASSESSMENT.md, docs/W2-PLAN.md,
          docs/PROJECT-GUIDE.md, docs/GITHUB.md, README.md, AGENTS.md
 VERIFIED: PR #10-#15 merged; main CI 6/6 green; 98 core / 39 CLI / 2 FFI
 NOT VERIFIED: broader third-party -hp corpus; physical-core default

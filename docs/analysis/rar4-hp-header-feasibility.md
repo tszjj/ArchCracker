@@ -2,7 +2,7 @@
 
 - 日期：2026-11-27
 - 结论：**no-go**。普通 RAR4 与 RAR4 `-hp` 均继续走外部未修改 `UnRAR.exe t`，不新增快筛。
-- 决策依据：`docs/tasks/W2-007-cpu-fast-filters.md` §6「RAR4 范围 / RAR 许可边界」、`docs/adr/0003-rar-licensing.md`、`docs/adr/0004-bundled-engines.md`、`docs/adr/0005-rar5-password-verifier.md`。
+- 决策依据：`docs/archive/W2/tasks/W2-007-cpu-fast-filters.md` §6「RAR4 范围 / RAR 许可边界」、`docs/adr/0003-rar-licensing.md`、`docs/adr/0004-bundled-engines.md`、`docs/adr/0005-rar5-password-verifier.md`。
 
 ## 评估范围
 

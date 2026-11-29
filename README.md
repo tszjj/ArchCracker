@@ -8,7 +8,7 @@
 
 ## 目标
 
-- **格式**：7z（AES-256、可选头加密；7-Zip 26.04 差分）、ZIP（ZipCrypto、WinZip AES-128/192/256；7-Zip 差分待补）、RAR4/RAR5（Full 版随包未修改的 `UnRAR.exe`，仅进程调用；解压 RAR 本身符合 unRAR 许可，许可边界见 `docs/licensing.md`），以及分卷、SFX。
+- **格式**：7z（AES-256、可选头加密；7-Zip 26.04 差分）、ZIP（ZipCrypto、WinZip AES-128/192/256；差分见 W1-008）、RAR4/RAR5（Full 版随包未修改的 `UnRAR.exe`，仅进程调用；解压 RAR 本身符合 unRAR 许可，许可边界见 `docs/licensing.md`），以及分卷、SFX。
 - **攻击方式**：字典、掩码、暴力（数字/大小写字母/符号/自定义字符集 + 长度区间）、混合（字典 × 最小规则链/前后缀掩码）均已在 CLI 与 Windows GUI 中实现；非 ASCII 密码支持编码变体（UTF-8/GBK/CP437/OEM）与 `--strict` 可信回退；`--estimate` 输出 keyspace、ETA、24h 容量、内存估算与变体倍数；通用规则引擎为 P2；字典批量可选 hashcat GPU 后端。
 - **性能**：每 worker 复用归档会话、只测最小加密条目、首块快速判错、命中后内置引擎/外部 UnRAR 完整解压复核；CPU 多线程为基线，hashcat/GPU 为可选加速，缺失时自动回落。
 - **形态**：同一 Rust 内核 + C ABI；Windows 用 Avalonia 12；CLI 可独立运行。Android/HarmonyOS 前端后续再做。
@@ -132,7 +132,7 @@ Android/HarmonyOS 工具链（Android SDK/NDK、DevEco Studio）在后续平台�
 - [跨平台开发策略](docs/cross-platform.md)
 - [开发路线图](docs/roadmap.md)
 - [许可与合规](docs/licensing.md)
-- [架构决策记录](docs/adr/)
+- [架构决策记录](docs/adr)
 - [Agent 协作规范](docs/agents/README.md)
 - [旧工具分析（内部研究）](docs/analysis/legacy-tools.md)
 
