@@ -3,7 +3,7 @@
 - 状态：**已签核 / GO（有条件签核）**
 - 日期：2026-11-29
 - 评审编号：W3-EXIT-REVIEW-2026-11-29
-- 签核范围：`docs/W3-PLAN.md` §4 八条唯一准出标准；`docs/tasks/W3-006-stability-signoff.md`
+- 签核范围：`docs/W3-PLAN.md` §4 八条唯一准出标准；`docs/archive/W3/tasks/W3-006-stability-signoff.md`
 - 功能基线：`windows-gui @ 9fc5964`（PR #41；W3-001…W3-006 已实现）
 - CI 证据：
   - PR [#41](https://github.com/tszjj/ArchCracker/pull/41) run [`46228197383`](https://github.com/tszjj/ArchCracker/actions/runs/46228197383) **7/7 成功**，覆盖 W3-001…W3-006；
@@ -37,12 +37,12 @@
 
 | 切片 | 产物 | 状态 | 证据 |
 |---|---|---|---|
-| W3-001 C ABI v1 | `acx.h` v1、FFI 薄层、回调/状态/错误、C/C# smoke | 已验收 | PR #40；`docs/tasks/W3-001-cabi-v1.md` |
-| W3-002 Avalonia 骨架 | MVVM、NativeBridge、SafeHandle、主题/i18n、DLL 校验 | 已验收 | PR #40；`docs/tasks/W3-002-avalonia-shell.md` |
+| W3-001 C ABI v1 | `acx.h` v1、FFI 薄层、回调/状态/错误、C/C# smoke | 已验收 | PR #40；`docs/archive/W3/tasks/W3-001-cabi-v1.md` |
+| W3-002 Avalonia 骨架 | MVVM、NativeBridge、SafeHandle、主题/i18n、DLL 校验 | 已验收 | PR #40；`docs/archive/W3/tasks/W3-002-avalonia-shell.md` |
 | W3-003 Setup/Run/Result | ZIP+字典垂直切片、三屏、native 差分、连续运行修复 | 已验收 | 35 tests；PR #40 run `46141238867` / `46178149170` |
-| W3-004 攻击模式与恢复 | 四模式、估算门禁、encoding/strict、checkpoint/resume | 已验收 | 61 tests；PR #40 run `46178149170`；`docs/tasks/W3-004-attack-modes-recovery.md` |
-| W3-005 报告体验 | `acx_stats`、统计报告、错误分类、日志脱敏、无障碍 | 已验收 | 77 tests；PR #41 run `46228197383`；`docs/tasks/W3-005-report-experience.md` |
-| W3-006 稳定与签核 | sidecar 配置、诊断边界、停止延迟、大条目冒烟 | 已验收 | 87 tests；PR #41 run `46228197383`；`docs/tasks/W3-006-stability-signoff.md` |
+| W3-004 攻击模式与恢复 | 四模式、估算门禁、encoding/strict、checkpoint/resume | 已验收 | 61 tests；PR #40 run `46178149170`；`docs/archive/W3/tasks/W3-004-attack-modes-recovery.md` |
+| W3-005 报告体验 | `acx_stats`、统计报告、错误分类、日志脱敏、无障碍 | 已验收 | 77 tests；PR #41 run `46228197383`；`docs/archive/W3/tasks/W3-005-report-experience.md` |
+| W3-006 稳定与签核 | sidecar 配置、诊断边界、停止延迟、大条目冒烟 | 已验收 | 87 tests；PR #41 run `46228197383`；`docs/archive/W3/tasks/W3-006-stability-signoff.md` |
 
 ## 3. 评审角色意见
 

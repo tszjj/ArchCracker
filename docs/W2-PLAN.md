@@ -1,6 +1,6 @@
-# W2 阶段目标划分（计划）
+﻿# W2 阶段目标划分（计划）
 
-- **状态**：已批准启动（W1 signoff 2026-11-26）；从 W2-002/003 开始
+- **状态**：已验收（2026-11-28，见 `W2-SIGNOFF.md`）；本文保留为签核范围与历史计划基线
 - **周期**：2–3 周
 - **平台**：Windows 10/11 x64 CLI；GUI 仍属 W3
 - **GPU**：W2-001 已推迟，W2 不启动 hashcat/GPU
@@ -43,7 +43,7 @@ W2 前段（W2-002/003/004）有两种做法：
 
 > **状态（2026-11-27）**：内核 MaskSource、CLI `--mask`/`--estimate`、schema v2 checkpoint 已实现并合并（PR #23）；1M 掩码回归 40.458s；`--mask-file`/`?b`/GUI 生成器为后续。
 >
-> 表达式约定、限值、空间/时间估算和 24h 容量见 [W2-002 需求分析](tasks/W2-002-mask-requirements.md)；首版基准见 [W2-002 基准](benchmarks/W2-002.md)。
+> 表达式约定、限值、空间/时间估算和 24h 容量见 [W2-002 需求分析](archive/W2/tasks/W2-002-mask-requirements.md)；首版基准见 [W2-002 基准](archive/W2/benchmarks/W2-002.md)。
 
 **实现目标（参考）**
 
@@ -60,12 +60,12 @@ W2 前段（W2-002/003/004）有两种做法：
 
 ### W2-003 暴力/键空间
 
-> **状态（2026-11-27）**：内核 `BruteSource`、CLI `--brute`/`--min-len`/`--max-len`/`--estimate`、schema v2 checkpoint（`mode=brute`）已实现并合并（PR #26）。实现细节、共享字符集解析器和测试见 [W2-003 任务文档](tasks/W2-003-brute-keyspace.md) §9。
+> **状态（2026-11-27）**：内核 `BruteSource`、CLI `--brute`/`--min-len`/`--max-len`/`--estimate`、schema v2 checkpoint（`mode=brute`）已实现并合并（PR #26）。实现细节、共享字符集解析器和测试见 [W2-003 任务文档](archive/W2/tasks/W2-003-brute-keyspace.md) §9。
 
 **实现目标（参考）**
 
 - CLI 支持字符集 + 长度区间 + 短密码优先；
-- 内核按 `usize` 全局索引遍历（批次由 scheduler 分发，不做独立键空间分区器）；`u128` 只用于估算/展示；执行上限与理由见 [W2-003 §4.3–4.4](tasks/W2-003-brute-keyspace.md)；
+- 内核按 `usize` 全局索引遍历（批次由 scheduler 分发，不做独立键空间分区器）；`u128` 只用于估算/展示；执行上限与理由见 [W2-003 §4.3–4.4](archive/W2/tasks/W2-003-brute-keyspace.md)；
 - 支持 `--resume` 键空间水位；小键空间可选用导出字典。
 
 **设计目的**
@@ -76,11 +76,11 @@ W2 前段（W2-002/003/004）有两种做法：
 
 ### W2-003a 空间估算回填
 
-> **状态（2026-11-27）**：`acx_core::estimate::SpaceEstimate`、mask/brute 回填、hybrid 复用已实现并合并（PR #28）。位图 >128 MB 时警告；单位十进制 MB。详见 [W2-003a](tasks/W2-003a-space-estimate.md)。
+> **状态（2026-11-27）**：`acx_core::estimate::SpaceEstimate`、mask/brute 回填、hybrid 复用已实现并合并（PR #28）。位图 >128 MB 时警告；单位十进制 MB。详见 [W2-003a](archive/W2/tasks/W2-003a-space-estimate.md)。
 
 ### W2-004 混合/规则
 
-> **状态（2026-11-27）**：规则链、hybrid 候选源、CLI 与 schema v2 复合指纹首版已实现并合并（PR #28）；空间估算复用 W2-003a 的 `SpaceEstimate`。详见 [W2-004 任务文档](tasks/W2-004-hybrid-rules.md)。
+> **状态（2026-11-27）**：规则链、hybrid 候选源、CLI 与 schema v2 复合指纹首版已实现并合并（PR #28）；空间估算复用 W2-003a 的 `SpaceEstimate`。详见 [W2-004 任务文档](archive/W2/tasks/W2-004-hybrid-rules.md)。
 
 **实现目标（参考）**
 
@@ -97,7 +97,7 @@ W2 前段（W2-002/003/004）有两种做法：
 
 ### W2-005 批量任务/包间复用
 
-> **状态（2026-11-27）**：`acx batch`、TOML 清单、有限并行、失败隔离、每任务断点、内存内命中复用已实现并合并（PR #30）。详见 [W2-005 任务文档](tasks/W2-005-batch-jobs.md) §7。
+> **状态（2026-11-27）**：`acx batch`、TOML 清单、有限并行、失败隔离、每任务断点、内存内命中复用已实现并合并（PR #30）。详见 [W2-005 任务文档](archive/W2/tasks/W2-005-batch-jobs.md) §7。
 
 **实现目标（参考）**
 
@@ -112,7 +112,7 @@ W2 前段（W2-002/003/004）有两种做法：
 
 ### W2-006 编码变体与严格模式
 
-> **状态（2026-11-27）**：编码变体（ZIP UTF-8/GBK/CP437、RAR4 UTF-8/OEM、7z 内部 UTF-16LE）、`--strict`/`--rar-no-fast-reject`、统计与批量字段已实现并合并（PR #33）。详见 [W2-006 任务文档](tasks/W2-006-encoding-strict.md) §8。
+> **状态（2026-11-27）**：编码变体（ZIP UTF-8/GBK/CP437、RAR4 UTF-8/OEM、7z 内部 UTF-16LE）、`--strict`/`--rar-no-fast-reject`、统计与批量字段已实现并合并（PR #33）。详见 [W2-006 任务文档](archive/W2/tasks/W2-006-encoding-strict.md) §8。
 
 **实现目标（参考）**
 
@@ -146,14 +146,14 @@ W2 前段（W2-002/003/004）有两种做法：
 
 ### W2-008 语料/差分/基准
 
-> **状态（2026-11-28）**：本地验证已完成（语料/差分/1M 基准/Windows 全栈），CI 绿灯待额度恢复后补；准出按 [W2-008 设计目标](tasks/W2-008-corpus-differential-benchmark.md) 与本文 §4。
+> **状态（签核后）**：W2-008 已完成并通过 PR #38 CI 6/6；结论见 [W2-SIGNOFF](W2-SIGNOFF.md)。本文作为签核范围基线，§3 的实现目标仅作历史参考。
 
 **实现目标（参考）**
 
 - 生成/索引 ZIP/7z/RAR 负例、分卷/SFX、非 ASCII、1GB 条目；
 - 覆盖 W2-007 判据：负例差分证明 0 误杀、strict/default 0 漏报、ZIP/RAR4 before/after 与外部调用计数；
 - ZIP/7z 用内置完整验证，RAR 用外部 `UnRAR t` 做 oracle；
-- 记录各攻击模式 p/s、CPU、RSS、ETA；报告写入 `docs/benchmarks/W2-*.md`；
+- 记录各攻击模式 p/s、CPU、RSS、ETA；历史报告已归档至 `docs/archive/W2/benchmarks/`；
 - 样本/字典不入库，只记录生成方式和哈希。
 
 **设计目的**

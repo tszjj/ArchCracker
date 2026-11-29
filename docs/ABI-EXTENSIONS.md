@@ -1,6 +1,6 @@
 # C ABI v1 兼容扩展与 V2 规划登记
 
-- 状态：登记稿（2026-11-29）
+- 状态：现行登记（2026-11-29；W3 已签核，EXT-001/002/003 均已实现）
 - 适用范围：`core/crates/acx-ffi/include/acx.h` 及所有 FFI 绑定
 - 基线：`ACX_ABI_VERSION = 1`
 - 原则：**v1 冻结契约不变；v1 之外的能力单独登记；多平台完成后再规划 V2**
@@ -65,7 +65,7 @@
 |---|---|---|---|---|---|---|
 | EXT-001 | `acx_inspect` / `AcxInspectionInfo` | 新增函数 + 新增结构体 | **已实现** | W3-003 | 独立 endpoint；结构体带 `struct_size/version`；不改 `AcxStatusInfo` | `acx.h:202`；W3-003 任务文档；C# smoke `inspect=True` |
 | EXT-002 | `ACX_ERR_CHECKPOINT = 10` | 新增枚举值 | **已实现** | W3-004 | 追加在 `ACX_ERR_UNKNOWN = 9` 之后；旧绑定未知值回退 `Unknown` | `acx.h:46`；`AcxStatusMap.cs`；W3-004 测试 |
-| EXT-003 | `acx_stats` / `AcxStatsInfo` | 新增函数 + 新增结构体 | **已实现** | W3-005 | 独立 endpoint；结构体自描述；能力检测失败时 GUI 隐藏统计但攻击流程继续 | `docs/tasks/W3-005-report-experience.md`；C/C++/C# smoke |
+| EXT-003 | `acx_stats` / `AcxStatsInfo` | 新增函数 + 新增结构体 | **已实现** | W3-005 | 独立 endpoint；结构体自描述；能力检测失败时 GUI 隐藏统计但攻击流程继续 | `docs/archive/W3/tasks/W3-005-report-experience.md`；C/C++/C# smoke |
 
 ### 2.1 EXT-001：`acx_inspect`
 

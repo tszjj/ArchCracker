@@ -1,11 +1,11 @@
 # W3 阶段目标划分（计划）
 
-- 状态：计划稿（2026-11-28），从 W2 签核基线 `fe02141` 开始
+- 状态：已验收（2026-11-29，见 `W3-SIGNOFF.md`）；本文保留为签核范围与历史计划基线
 - 历史开发分支：`windows-gui`（W3 签核后已合并到 `main` 并删除；W4 起不再使用长期集成分支）
 - 周期建议：3–4 周，按依赖串行推进；每个切片完成后更新本文状态与对应任务文档
 - 前置：W1/W2 已签核（`docs/W1-SIGNOFF.md`、`docs/W2-SIGNOFF.md`）；C ABI v0 仅有 `product/version/status`
 - 平台：Windows 10 22H2 / 11 24H2 x64；Linux/macOS/Android/HarmonyOS 不在 W3 实现
-- 设计依据：`docs/tasks/W3-windows-gui-outline.md`、`docs/adr/0002-frontend-split.md`、`docs/windows-plan.md` §6、`docs/architecture.md` §5
+- 设计依据：`docs/archive/W3/tasks/W3-windows-gui-outline.md`、`docs/adr/0002-frontend-split.md`、`docs/windows-plan.md` §6、`docs/architecture.md` §5
 
 > 本文沿用 `docs/W2-PLAN.md` 的切片方式：§3 是阶段目标参考，**准出只按 §4 和 W3 签核文件**。每个切片的实现目标、依赖、验收与禁止事项按 W1-001/W2-008 的任务文档格式展开。C ABI v1 冻结后，任何破坏性接口/布局变更必须提升 ABI 版本，并经 architect + release 复审。
 
@@ -30,10 +30,10 @@ W3-001 C ABI v1 ──► W3-002 Avalonia 骨架 ──► W3-003 Setup/Run/Resu
 
 | 切片 | 状态 | 交付核心 |
 |---|---|---|
-| W3-001 C ABI v1 | **已完成（本地验证）** | `acx.h` v1、句柄/攻击参数/回调/错误码/panic 隔离；见 `docs/tasks/W3-001-cabi-v1.md` |
-| W3-002 Avalonia 骨架 | **已完成（本地验证）** | .NET 10 工程、MVVM、NativeBridge、主题/i18n 基础；见 `docs/tasks/W3-002-avalonia-shell.md` |
-| W3-003 垂直切片 | **已验收（2026-11-28）** | Setup/Run/Result、ZIP 字典攻击、暂停/停止/命中复制；本地 35 tests + PR #40 CI 7/7（run `46141238867`）；连续运行 bug 已修复；见 `docs/tasks/W3-003-setup-run-result.md` |
-| W3-004 攻击模式扩展 | **已验收（2026-11-29）** | 四种模式、编码变体、strict/resume、估算门禁；61 个桌面测试 + PR #40 CI 7/7（run `46178149170`）；见 `docs/tasks/W3-004-attack-modes-recovery.md` |
+| W3-001 C ABI v1 | **已完成（本地验证）** | `acx.h` v1、句柄/攻击参数/回调/错误码/panic 隔离；见 `docs/archive/W3/tasks/W3-001-cabi-v1.md` |
+| W3-002 Avalonia 骨架 | **已完成（本地验证）** | .NET 10 工程、MVVM、NativeBridge、主题/i18n 基础；见 `docs/archive/W3/tasks/W3-002-avalonia-shell.md` |
+| W3-003 垂直切片 | **已验收（2026-11-28）** | Setup/Run/Result、ZIP 字典攻击、暂停/停止/命中复制；本地 35 tests + PR #40 CI 7/7（run `46141238867`）；连续运行 bug 已修复；见 `docs/archive/W3/tasks/W3-003-setup-run-result.md` |
+| W3-004 攻击模式扩展 | **已验收（2026-11-29）** | 四种模式、编码变体、strict/resume、估算门禁；61 个桌面测试 + PR #40 CI 7/7（run `46178149170`）；见 `docs/archive/W3/tasks/W3-004-attack-modes-recovery.md` |
 | W3-005 报告与体验 | **已验收（2026-11-29）** | `acx_stats`、Run/Result 实时统计、文本报告、错误分类、脱敏、键盘/高 DPI；PR #41 CI 7/7（run `46228197383`） |
 | W3-006 稳定与签核 | **已验收（2026-11-29）** | sidecar 配置只读、诊断脱敏导出、停止延迟/大条目冒烟；87 个桌面测试 + PR #41 CI 7/7；W3-SIGNOFF GO（有条件） |
 
@@ -46,7 +46,7 @@ W3-001 C ABI v1 ──► W3-002 Avalonia 骨架 ──► W3-003 Setup/Run/Resu
 - Role: core-engineer + architect + release-engineer
 - Branch: `windows-gui`
 - Scope: `core/crates/acx-ffi/`、`core/crates/acx-core` 最小稳定入口、`docs/architecture.md` §5
-- Inputs: `docs/tasks/W3-windows-gui-outline.md` §4、`docs/architecture.md:121-181`、W2 已实现参数与统计
+- Inputs: `docs/archive/W3/tasks/W3-windows-gui-outline.md` §4、`docs/architecture.md:121-181`、W2 已实现参数与统计
 - Acceptance:
   - `acx.h` 带 `ACX_ABI_VERSION`、结构体 `struct_size/version`、不透明句柄；
   - `acx_create/acx_destroy/acx_start/acx_pause/acx_resume/acx_stop/acx_status/acx_estimate/acx_version/acx_last_error` 可用；
@@ -72,7 +72,7 @@ W3-001 C ABI v1 ──► W3-002 Avalonia 骨架 ──► W3-003 Setup/Run/Resu
 
 ### W3-003：Setup → Run → Result 垂直切片
 
-> 设计目标与审计 P2 影响分析见 [`docs/tasks/W3-003-setup-run-result.md`](tasks/W3-003-setup-run-result.md)。三项前置阻塞 CORE-02、CORE-03、CORE-15 已修复，待独立复审确认。
+> 设计目标与审计 P2 影响分析见 [`docs/archive/W3/tasks/W3-003-setup-run-result.md`](archive/W3/tasks/W3-003-setup-run-result.md)。三项前置阻塞 CORE-02、CORE-03、CORE-15 已在 W3 签核前修复。
 
 - Role: frontend-engineer + qa-engineer
 - Branch: `windows-gui`
@@ -89,7 +89,7 @@ W3-001 C ABI v1 ──► W3-002 Avalonia 骨架 ──► W3-003 Setup/Run/Resu
 
 ### W3-004：攻击模式与恢复选项
 
-> 设计目标与审计 P2 影响分析见 [`docs/tasks/W3-004-attack-modes-recovery.md`](tasks/W3-004-attack-modes-recovery.md)。FFI-09 与 CLI-04 为实现前置修复项。
+> 设计目标与审计 P2 影响分析见 [`docs/archive/W3/tasks/W3-004-attack-modes-recovery.md`](archive/W3/tasks/W3-004-attack-modes-recovery.md)。FFI-09 与 CLI-04 为实现前置修复项。
 
 - Role: frontend-engineer + core-engineer
 - Branch: `windows-gui`
@@ -105,7 +105,7 @@ W3-001 C ABI v1 ──► W3-002 Avalonia 骨架 ──► W3-003 Setup/Run/Resu
 
 ### W3-005：报告、统计与交互体验
 
-> 设计目标与审计 P2 影响分析见 [`docs/tasks/W3-005-report-experience.md`](tasks/W3-005-report-experience.md)。FFI-03、CORE-11、CLI-06、CLI-08 为实现前置修复项。`acx_stats` 作为 `EXT-003` 登记于 [`docs/ABI-EXTENSIONS.md`](ABI-EXTENSIONS.md)，保持 `ACX_ABI_VERSION=1`。
+> 设计目标与审计 P2 影响分析见 [`docs/archive/W3/tasks/W3-005-report-experience.md`](archive/W3/tasks/W3-005-report-experience.md)。FFI-03、CORE-11、CLI-06、CLI-08 为实现前置修复项。`acx_stats` 作为 `EXT-003` 登记于 [`docs/ABI-EXTENSIONS.md`](ABI-EXTENSIONS.md)，保持 `ACX_ABI_VERSION=1`。
 
 - Role: frontend-engineer + qa-engineer + reviewer
 - Branch: `windows-gui`

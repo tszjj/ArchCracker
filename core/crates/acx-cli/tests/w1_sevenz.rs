@@ -5,7 +5,7 @@
 //!
 //! Fixtures are generated in-process with the `sevenz-rust2` writer; no binary
 //! archive is committed. The writer output is also checked against the official
-//! 7-Zip CLI manually (documented in `docs/tasks/W1-004-sevenz.md`).
+//! 7-Zip CLI manually (documented in `docs/archive/W1/tasks/W1-004-sevenz.md`).
 
 use sevenz_rust2::encoder_options::AesEncoderOptions;
 use sevenz_rust2::{ArchiveEntry, ArchiveWriter, EncoderConfiguration, EncoderMethod, Password};
