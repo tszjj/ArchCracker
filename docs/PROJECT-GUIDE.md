@@ -23,7 +23,7 @@ ArchCracker 是一个**只做授权恢复**的压缩包密码恢复工具：
 
 | 维度 | 状态 | 证据 / 说明 |
 |---|---|---|
-| 当前阶段 | **W3 已签核 GO（有条件）** | W1/W2 已签核；W2-001 GPU Deferred；PR #41 run `46227920497` 7/7；W3-001…W3-006 已完成并验收，未验证项见 `docs/W3-SIGNOFF.md`；W4 待启动 |
+| 当前阶段 | **W3 已签核 GO（有条件）** | W1/W2 已签核；W2-001 GPU Deferred；PR #41 run `46228197383` 7/7；W3-001…W3-006 已完成并验收，未验证项见 `docs/W3-SIGNOFF.md`；W4 待启动 |
 | 已完成切片 | W1-001…W1-010；W2-002…W2-008（W2-001 Deferred） | W1 PR #10–#15；W2 PR #23/#26/#28/#30/#33/#36、W2-008 PR #38/#39 已合入 `main` |
 | 内核能力 | ZIP、7z、RAR（外部）、RAR5 check 快筛、分卷、SFX、流式字典、掩码/暴力/混合候选源、规则链、空间估算、批量任务编排、编码变体/严格模式、多线程调度、运行控制/检查点 | W1-009 RAR5 快筛 completed（reviewer APPROVE + 法务复核附条件通过）；W1-006/007、W2-002/003/003a/004 reviewer APPROVE；W1-008 三格式 1M×1GB 实测 |
 | CLI | 单任务：字典/掩码/暴力/混合；批量：`acx batch <manifest>` | `--encoding-variants`/`--strict`/`--rar-no-fast-reject`/`--report-stats`；退出码 0/1/2/3/4；`--estimate` 输出时间 + 空间 + 变体倍数；批量退出码停止 4 > 失败 3 > 校验 2 > 有命中 0 > 全未命中 1 |
@@ -31,7 +31,7 @@ ArchCracker 是一个**只做授权恢复**的压缩包密码恢复工具：
 | GUI / 前端 | W3-002 骨架与 W3-003 Setup/Run/Result 已落地 | ZIP+字典垂直切片、暂停/停止、命中复制；Android/HarmonyOS 工程尚未创建 |
 | Full 随包 | 策略已定（ADR-0004），**尚未落地** | 无 `third_party/manifest.json`、无二进制、无安装包 |
 | 测试 | core 169、CLI 含 W2-008 差分 5、FFI 9 单元 + 5 E2E、Avalonia shell 87 | 本机 Windows GNU + WinRAR 6.24 + 7-Zip 26.04 oracle；C/C++/C# smoke、真实 wizard↔CLI 差分全绿 |
-| CI | 6 个 Rust/license job + `ffi-smoke`（C99/C++17/.NET 10/acx-cli/examples） | `.github/workflows/ci.yml`；main run `46025110880` 6/6 全绿；windows-gui PR #40 run `46178149170` 7/7；PR #41 run `46227920497` 7/7（W3-005/006） |
+| CI | 6 个 Rust/license job + `ffi-smoke`（C99/C++17/.NET 10/acx-cli/examples） | `.github/workflows/ci.yml`；main run `46025110880` 6/6 全绿；windows-gui PR #40 run `46178149170` 7/7；PR #41 run `46228197383` 7/7（W3-005/006） |
 | 平台 | Windows x64 为唯一排期平台 | Linux/macOS 只保证编译/测试；RAR 运行时未验证；移动端 Deferred |
 
 > 最近一次全绿：`main` CI 6/6（run `46025110880`，仓库转公开后重跑，2026-11-28；W1 签核基线见 [W1-SIGNOFF](W1-SIGNOFF.md)，W2 签核见 [W2-SIGNOFF](W2-SIGNOFF.md)）。本地 fmt/clippy/test、MSRV 1.89 全通过。
@@ -173,7 +173,7 @@ ArchCracker 是一个**只做授权恢复**的压缩包密码恢复工具：
 | [W3-004 攻击模式扩展](tasks/W3-004-attack-modes-recovery.md) | 四种攻击模式、估算门禁、encoding/strict、checkpoint/resume、审计 P2 影响分析 | 已验收（2026-11-29），61 tests + PR #40 CI 7/7（run `46178149170`） |
 | [W3-005 报告体验](tasks/W3-005-report-experience.md) | 统计 ABI、Run/Result 报告、错误分类、日志脱敏、键盘/高 DPI/无障碍 | 已验收（2026-11-29），PR #41 CI 7/7 |
 | [W3-006 稳定与签核](tasks/W3-006-stability-signoff.md) | sidecar 配置预留、诊断脱敏、性能/UI 冒烟、CI 与签核 | 已验收（2026-11-29），87 tests + PR #41 CI 7/7 |
-| [W3 阶段签核](W3-SIGNOFF.md) | W3-PLAN §4 八条准出标准、证据、未验证项与 GO/NO-GO | GO（有条件签核，2026-11-29）；PR #41 run `46227920497` 7/7 |
+| [W3 阶段签核](W3-SIGNOFF.md) | W3-PLAN §4 八条准出标准、证据、未验证项与 GO/NO-GO | GO（有条件签核，2026-11-29）；PR #41 run `46228197383` 7/7 |
 | [CL-W3-001](CL-W3-001.md) | W3-001 变更说明、影响范围、风险与回滚方案 | 已创建，随评审修复更新 |
 | [C ABI v1 兼容扩展登记](ABI-EXTENSIONS.md) | v1 冻结边界、`acx_inspect` / `ACX_ERR_CHECKPOINT` / `acx_stats` 扩展登记、V2 规划条件 | 登记稿（2026-11-29）；`ACX_ABI_VERSION=1`，V2 待多平台完成后规划 |
 | [W3 Windows GUI 设计大纲](tasks/W3-windows-gui-outline.md) | Avalonia 12 架构、模块、C ABI v1、交互规范、优先级 | 设计大纲（2026-11-28）；分支 `windows-gui` |
