@@ -34,7 +34,7 @@ W3-001 C ABI v1 ──► W3-002 Avalonia 骨架 ──► W3-003 Setup/Run/Resu
 | W3-002 Avalonia 骨架 | **已完成（本地验证）** | .NET 10 工程、MVVM、NativeBridge、主题/i18n 基础；见 `docs/tasks/W3-002-avalonia-shell.md` |
 | W3-003 垂直切片 | **已验收（2026-11-28）** | Setup/Run/Result、ZIP 字典攻击、暂停/停止/命中复制；本地 35 tests + PR #40 CI 7/7（run `46141238867`）；连续运行 bug 已修复；见 `docs/tasks/W3-003-setup-run-result.md` |
 | W3-004 攻击模式扩展 | **已验收（2026-11-29）** | 四种模式、编码变体、strict/resume、估算门禁；61 个桌面测试 + PR #40 CI 7/7（run `46178149170`）；见 `docs/tasks/W3-004-attack-modes-recovery.md` |
-| W3-005 报告与体验 | **已验收（2026-11-29）** | `acx_stats`、Run/Result 实时统计、文本报告、错误分类、脱敏、键盘/高 DPI；PR #41 CI 7/7（run `46227920497`） |
+| W3-005 报告与体验 | **已验收（2026-11-29）** | `acx_stats`、Run/Result 实时统计、文本报告、错误分类、脱敏、键盘/高 DPI；PR #41 CI 7/7（run `46228197383`） |
 | W3-006 稳定与签核 | **已验收（2026-11-29）** | sidecar 配置只读、诊断脱敏导出、停止延迟/大条目冒烟；87 个桌面测试 + PR #41 CI 7/7；W3-SIGNOFF GO（有条件） |
 
 ---
