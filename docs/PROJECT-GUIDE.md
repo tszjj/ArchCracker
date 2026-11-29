@@ -148,7 +148,7 @@ ArchCracker 是一个**只做授权恢复**的压缩包密码恢复工具：
 
 | 文件 | 内容 | 状态 |
 |---|---|---|
-| [文档归档区索引](archive/README.md) | W1–W3 历史文档、W4 预期目标的目录与引用规则 | 现行索引；W1–W3 仅作追溯，W4 预期目标未实现 |
+| [文档归档区索引](archive/README.md) | W1–W3 历史文档、W4 预期目标与 W4-000 验证报告的目录规则 | 现行索引；W4-000 `EXPERIMENTAL`，W4-001…009 未实现 |
 | [W2-001 hashcat GPU spike](tasks/W2-001-hashcat-spike.md) | ZIP AES/RAR5 提 hash + 外部 hashcat + CPU 回退 | **Deferred（W2 不启动；W4 启动前评审）** |
 | [W1-008 基准](benchmarks/W1-008.md) | 1M × 1GB ZIP/7z/RAR 早期 oracle 基线 | 当前引用；准出数字以 W1-010 为准 |
 | [W1-009 基准](benchmarks/W1-009.md) | RAR5 快筛吞吐与回退边界 | 当前引用 |
