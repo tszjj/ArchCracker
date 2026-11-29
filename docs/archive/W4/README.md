@@ -7,7 +7,8 @@
 ```text
 docs/archive/W4/
 ├─ README.md                         # 本索引
-└─ tasks/                            # W4-001…W4-009 预期目标
+└─ tasks/                            # W4-000 评估 + W4-001…W4-009 预期目标
+   ├─ W4-000-gpu-hashcat-feasibility.md # GPU/hashcat 可行性评估
    ├─ W4-001-engine-manifest.md      # 随包引擎 manifest 与许可
    ├─ W4-002-engine-discovery.md     # 引擎发现、校验与 CPU 回退
    ├─ W4-003-release-build.md        # 发布构建产物口径
