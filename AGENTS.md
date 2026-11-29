@@ -148,13 +148,18 @@ Acceptance:
 Out of scope: ...
 ```
 
-### 6.4 分支 / 提交 / 评审
+### 6.4 分支 / 提交 / PR（W4 起严格模式）
 
-- `main` 不启用 GitHub 分支保护；禁止直接 push `main`。本地开发克隆安装 `.githooks/pre-push`（`powershell -ExecutionPolicy Bypass -File .\scripts\install-push-guard.ps1`），所有改动走 `feat/`、`fix/`、`docs/`、`chore/` 分支 + PR 合并；该钩子仅保护已安装的克隆，不替代服务端门禁。
-- 提交信息：`type(scope): summary`，例如 `feat(core): add zipcrypto probe`。
-- PR 描述必须包含：改了什么、怎么验证、风险/许可影响、未验证项。
-- 评审门禁：至少 1 个 reviewer agent；核心/许可/安全改动需要 architect 或 release 角色复核。
+- `main` 不启用 GitHub 分支保护；禁止直接 push `main`。本地开发克隆安装 `.githooks/pre-push`（`powershell -ExecutionPolicy Bypass -File .\scripts\install-push-guard.ps1`），所有改动走 `feat/`、`fix/`、`docs/`、`chore/`、`refactor/` 分支 + PR 合并；该钩子仅保护已安装的克隆，不替代服务端门禁。
+- **一分支一目标、一 PR 一目标**：每个 PR 只解决一个可独立描述、可独立验证、可独立回滚的目标；代码、测试、直接相关的文档属于同一目标时可以同一 PR，其他改动必须另开 PR。
+- W4 起不设长期集成分支；从最新 `main` 开短生命周期分支，合并后立即删除分支。W3 的 `windows-gui` 是历史例外，已合并并删除。
+- **每个 PR 必须先取得用户明确确认**：无论是功能、修复、CI、纯文档、单文件文字修正，AI Agent 不得自行创建 PR、合并 PR 或绕过确认；仅在用户明确说“创建 PR / 合并 PR”后执行。准备分支、提交和 push 不等于创建 PR。
+- 用户确认前，PR 只能处于准备状态；不得把“待确认的 PR”写成已创建。确认后一次只创建一个 PR。
+- 提交信息：`type(scope): summary`，例如 `feat(core): add zipcrypto probe`；一个提交只做一件事，不把多个目标塞进一个提交。
+- PR 描述必须包含：改了什么、怎么验证、风险/许可影响、未验证项，并明确写出“单一目标”。
+- 评审门禁：至少 1 个 reviewer agent；核心/许可/安全改动需要 architect 或 release 角色复核；用户确认是额外人工门禁，不能被 agent 评审替代。
 - 不 Force-push 共享分支；不提交生成物、样本档案、密钥。
+- 若 PR 中发现另一个独立问题，记录为后续任务并新建分支/PR；不得顺手混入当前 PR。
 
 ### 6.5 交接
 

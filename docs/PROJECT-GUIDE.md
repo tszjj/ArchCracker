@@ -165,7 +165,7 @@ ArchCracker 是一个**只做授权恢复**的压缩包密码恢复工具：
 | [W2-007 CPU 快筛补全](tasks/W2-007-cpu-fast-filters.md) | 统一快筛契约、ZIP/AES verifier 计数、7z 指标、RAR4 `-hp` no-go、严格模式覆盖、快筛计数 | 已合入 `main`（PR #36，merge `c4cdbc2`）；全量差分/1M 基准留 W2-008 |
 | [W2-008 语料/差分/基准](tasks/W2-008-corpus-differential-benchmark.md) | 语料生成脚本、oracle 差分、W2-007 判据证据、1M 基准、Windows 全栈验证 | 本地验证完成（2026-11-28）；证据见 [W2-008 基准](benchmarks/W2-008.md)；CI 待恢复 |
 | [开发进度归档（2026-11-28）](DEV-ARCHIVE-2026-11-28.md) | W1→W2-007 冻结快照、本地开发约定、Windows 全栈验证清单 | 本地分支 `docs/local-dev-w2-008`，未推送远端 |
-| [W3 阶段目标划分](W3-PLAN.md) | W3-001…W3-006 切片、准出标准、角色与 W4 边界 | W3-001…W3-006 已验收，W3 GO（有条件）；PR #41 CI 7/7；分支 `windows-gui` |
+| [W3 阶段目标划分](W3-PLAN.md) | W3-001…W3-006 切片、准出标准、角色与 W4 边界 | W3-001…W3-006 已验收，W3 GO（有条件）；PR #41 CI 7/7；历史分支 `windows-gui` 已删除 |
 | [W3-001 C ABI v1](tasks/W3-001-cabi-v1.md) | `acx.h` v1、FFI 薄层、回调/状态/错误、C/C# smoke | 本地验证完成（2026-11-28） |
 | [W3-002 Avalonia 工程与 NativeBridge](tasks/W3-002-avalonia-shell.md) | .NET 10/Avalonia 12、MVVM、NativeBridge、主题/i18n、16 个 shell 测试 | 本地与 CI 验证完成（2026-11-28） |
 | [W3-003 Setup/Run/Result](tasks/W3-003-setup-run-result.md) | ZIP 字典垂直切片、运行控制、审计 P2 影响分析 | 已验收（2026-11-28），35 tests + PR #40 CI 7/7（run `46141238867`）；连续运行 bug 已修复 |
@@ -175,7 +175,7 @@ ArchCracker 是一个**只做授权恢复**的压缩包密码恢复工具：
 | [W3 阶段签核](W3-SIGNOFF.md) | W3-PLAN §4 八条准出标准、证据、未验证项与 GO/NO-GO | GO（有条件签核，2026-11-29）；PR #41 run `46228197383` 7/7 |
 | [CL-W3-001](CL-W3-001.md) | W3-001 变更说明、影响范围、风险与回滚方案 | 已创建，随评审修复更新 |
 | [C ABI v1 兼容扩展登记](ABI-EXTENSIONS.md) | v1 冻结边界、`acx_inspect` / `ACX_ERR_CHECKPOINT` / `acx_stats` 扩展登记、V2 规划条件 | 登记稿（2026-11-29）；`ACX_ABI_VERSION=1`，V2 待多平台完成后规划 |
-| [W3 Windows GUI 设计大纲](tasks/W3-windows-gui-outline.md) | Avalonia 12 架构、模块、C ABI v1、交互规范、优先级 | 设计大纲（2026-11-28）；分支 `windows-gui` |
+| [W3 Windows GUI 设计大纲](tasks/W3-windows-gui-outline.md) | Avalonia 12 架构、模块、C ABI v1、交互规范、优先级 | 历史设计大纲（2026-11-28）；分支 `windows-gui` 已删除 |
 | [W2-001 hashcat GPU spike](tasks/W2-001-hashcat-spike.md) | ZIP AES/RAR5 提 hash + 外部 hashcat + CPU 回退 | **Deferred（W2 不启动）** |
 | [docs/benchmarks/w1-zipcrypto.md](benchmarks/w1-zipcrypto.md) | ZIP 字典吞吐非正式基线 | 已记录 |
 | [docs/benchmarks/w1-rar-preflight.md](benchmarks/w1-rar-preflight.md) | RAR 预检缓存前后对比 | 已记录 |
@@ -347,12 +347,15 @@ W1 已完成签核（[W1-SIGNOFF](W1-SIGNOFF.md)，2026-11-26）；W2 按 [W2 �
 - 新建 label 用 `角色:领域`；复用消息只给变更点，不重贴仓库全文。
 - 完整规则：[`docs/agents/POOL.md`](agents/POOL.md)。
 
-### 7.2 分支与评审
+### 7.2 分支与评审（W4 起严格模式）
 
-- 从 `main` 开分支：`feat/<id>-<slug>`、`fix/...`、`docs/...`、`chore/...`；
+- 从最新 `main` 开短生命周期分支：`feat/<id>-<slug>`、`fix/...`、`docs/...`、`chore/...`、`refactor/...`；合并后立即删除；
+- **一分支一目标、一 PR 一目标**：代码、测试与直接相关文档可同 PR；无关改动另开分支/PR；
+- W4 起不设长期集成分支；W3 的 `windows-gui` 已合并并删除，仅作历史证据；
 - 所有改动走 PR；禁止直接 push `main`、禁止 force-push 共享分支；
+- **AI Agent 每次创建或合并 PR 前必须取得用户明确确认**，纯文档和单文件修订同样适用；
 - 每个 PR 至少 1 个 reviewer；核心/许可/安全改动加 architect/release 角色；
-- PR 描述必须写：改了什么、怎么验证、风险/许可影响、未验证项。
+- PR 描述必须写：单一目标、改了什么、怎么验证、风险/许可影响、未验证项；docs-only 无 CI 时注明 `CI skipped by policy`。
 
 ### 7.3 提交前命令
 
@@ -377,7 +380,7 @@ cargo deny check licenses bans sources
 6. `rust (msrv 1.89)`：最低 Rust 版本；
 7. `cargo-deny`：licenses/bans/sources。
 
-> **状态说明（2026-11-28）**：仓库已转公开，原 6 个 job 的 `main` run `46025110880` 已重跑为 6/6 全绿；`ffi-smoke` 为本分支新增，需随 W3-001 远端验证确认。W3 开发先在 `windows-gui` 分支本地提交，未 push / 开 PR 时不得把本地结果写成远端绿灯。跨平台运行时结论只能写"Windows x64 本地验证 / 其他平台未验证"。
+> **状态说明（2026-11-29）**：W3 已通过 PR #41 run `46228197383` 7/7 签核并合并到 `main`；`windows-gui` 历史集成分支已删除。W4 起按 §7.2 严格模式执行：短生命周期分支、一 PR 一目标、用户逐次确认后才创建/合并 PR。跨平台运行时结论只能写“Windows x64 本地验证 / 其他平台未验证”。
 
 ### 7.5 Definition of Done
 

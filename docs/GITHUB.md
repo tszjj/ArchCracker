@@ -44,6 +44,16 @@ git push -u origin main
 - **Topics**：`archive`、`password-recovery`、`rust`、`cross-platform`、`android`、`harmonyos`。
 - **Releases**：附源码归档、SHA-256、第三方 notices、LICENSE/NOTICE。
 
+## 3.1 W4 起严格分支 / PR 规则
+
+1. **一分支一目标、一 PR 一目标**：每个 PR 只解决一个可独立描述、验证和回滚的目标。代码、测试与直接相关文档可属于同一目标；无关格式化、文档修正、CI 调整必须另开 PR。
+2. **短生命周期分支**：从最新 `main` 创建 `feat/`、`fix/`、`docs/`、`chore/`、`refactor/` 分支；合并后立即删除。W4 起不再设置长期集成分支。
+3. **历史例外**：W3 使用过 `windows-gui` 集成分支；该分支已随 W3 签核合并到 `main` 并删除，不作为 W4 模板。
+4. **人工确认门禁**：AI Agent 在每次创建 PR、合并 PR 前都必须取得用户明确确认；功能、修复、CI、纯文档、单文件文字修正均无例外。准备分支、commit 和 push 不等于创建 PR。
+5. **确认流程**：先报告准备状态（分支、提交、单一目标、验证结果）→ 等待用户确认 → 一次创建或合并一个 PR。
+6. **评审与 CI**：PR 至少 1 名 reviewer；核心/许可/安全改动增加 architect/release 复核。文档专用 PR 如因 `paths-ignore` 无 CI，必须在 PR 描述中写 `docs-only, CI skipped by policy`，不能省略人工确认。
+7. **范围漂移**：发现独立问题必须记录为后续任务并新建分支/PR，不得顺手加入当前 PR。
+
 ## 4. 公开发布前清单
 
 - [ ] 仓库无样本/破解工具/字典/密钥
@@ -63,5 +73,5 @@ git push -u origin main
 - CI：6 个 job（Windows MSVC/GNU、Ubuntu、macOS、MSRV 1.89、cargo-deny），最近一次 main 全绿。
 - **分支保护决策**：转公开后仍**不启用**服务端分支保护；`main` 禁止直接 push 由流程与本地 `.githooks/pre-push` 钩子执行（见 §3）。钩子只保护已安装的克隆，其他客户端/API 仍可绕过。
 - CI：公开后重跑 `main` run `46025110880`，6/6 全绿（2026-11-28）。
-- W2 签核见 [`W2-SIGNOFF.md`](W2-SIGNOFF.md)；准出后公开仓库只保留 W2 基线 `main`，旧分支删除。
+- W2 签核见 [`W2-SIGNOFF.md`](W2-SIGNOFF.md)，W3 签核见 [`W3-SIGNOFF.md`](W3-SIGNOFF.md)；W3 的 `windows-gui` 已合并到 `main` 并删除。当前只保留 `main` 与小生命周期工作分支；W4 起按 §3.1 执行。
 - Vulnerability alerts / Dependabot / secret scanning 需在 Settings 中逐项核对；公开仓库不再使用 Private vulnerability reporting。
