@@ -88,7 +88,7 @@ ArchCracker 是一个**只做授权恢复**的压缩包密码恢复工具：
 │  │  ├─ W1/{tasks,benchmarks}/           # W1 任务与非正式基线
 │  │  ├─ W2/{tasks,benchmarks}/           # W2 任务与历史基准
 │  │  ├─ W3/{tasks,audit}/                # W3 任务、早期大纲与后端审计
-│  │  └─ W4/tasks/                        # W4-001…009 预期目标（未实现）
+│  │  └─ W4/tasks/                        # W4-000 评估 + W4-001…009 预期目标（未实现）
 │  ├─ agents/                             # Agent 协作规范 + 7 个角色提示词
 │  └─ analysis/                           # 工具与可行性研究（内部资料）
 │
