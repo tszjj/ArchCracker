@@ -140,9 +140,9 @@
 
 ## W4 Windows 全栈交付（2–3 周）
 
-**目标**：从“能跑”到“能装、能卸载”。
+**目标**：从“能跑”到“能装、能卸载”。详细切片、一 PR 一目标边界与准出标准见 [`W4-PLAN.md`](W4-PLAN.md)。
 
-- [ ] 安装包：单一 Full 版（MSIX 或 Inno Setup）；卸载/升级/便携模式
+- [ ] 安装包：单一 Full 版（Inno Setup 首选；MSIX 不在 W4 范围）；卸载/升级/便携模式
 - [ ] Full 随包：未修改 `UnRAR.exe` + license，hashcat + MIT/第三方声明；版本/SHA 清单
 - [ ] 不随包：WinRAR、CUDA/HIP/OpenCL 运行时、GPU 驱动
 - [ ] 代码签名：OV/EV；SmartScreen/Defender 误报提交
@@ -153,7 +153,7 @@
 
 **退出标准**
 
-- 干净 Windows 11 上安装→拖放→恢复→解压→卸载全流程；
+- 干净 Windows 10/11 x64 上安装→拖放→恢复→复制/报告→卸载全流程；
 - 普通用户权限可运行；
 - 安装包已签名（或明确标注测试签名）；
 - 崩溃有可定位的 dump/日志。

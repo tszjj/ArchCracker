@@ -78,6 +78,7 @@ ArchCracker 是一个**只做授权恢复**的压缩包密码恢复工具：
 │  ├─ roadmap.md                          # W0–W5 阶段路线图
 │  ├─ windows-plan.md                     # Windows 全栈任务/验收
 │  ├─ cross-platform.md                   # 五平台差异与后续策略（Deferred）
+│  ├─ W4-PLAN.md                          # W4 单一 Full 交付切片与准出标准
 │  ├─ licensing.md                        # Apache-2.0 + 第三方 + RAR/hashcat 边界
 │  ├─ GITHUB.md                           # 仓库设置手册
 │  ├─ adr/                                # 架构决策记录
@@ -127,6 +128,7 @@ ArchCracker 是一个**只做授权恢复**的压缩包密码恢复工具：
 | 文件 | 作用 | 何时读/更新 |
 |---|---|---|
 | [docs/architecture.md](architecture.md) | 分层、引擎/验证、C ABI、模块、安全、许可、风险 | 改接口/引擎边界/跨平台设计时；本文件是技术事实源 |
+| [docs/W4-PLAN.md](W4-PLAN.md) | W4 单一 Full 交付切片、一 PR 一目标规则与准出标准 | W4 每个切片开工前；签核文件创建时 |
 | [docs/roadmap.md](roadmap.md) | W0–W5 阶段目标和退出标准 | 排期变化；阶段验收 |
 | [docs/windows-plan.md](windows-plan.md) | Windows 全栈的交付物、W1–W5 任务、RAR 实现细节 | 做 Windows 功能/打包时 |
 | [docs/cross-platform.md](cross-platform.md) | Linux/macOS/Android/HarmonyOS 差异与后续策略 | Windows 发布后启动 D1–D3 时；当前**不排期** |
@@ -180,7 +182,7 @@ ArchCracker 是一个**只做授权恢复**的压缩包密码恢复工具：
 | **W1 核心 CLI** | **✅ 已签核** | ZIP/7z/RAR/分卷/SFX/流式/断点/暂停停止/RAR5 快筛 | 已知限制见 [W1-SIGNOFF](W1-SIGNOFF.md)（不阻塞 W2）：RAR5 非 ASCII 回退、7z 停止尾延迟、`-hp` 第三方语料、物理核数默认值 |
 | **W2 引擎/攻击** | **✅ 已签核（2026-11-28）** | W2-002 掩码、W2-003 暴力、W2-003a 空间估算、W2-004 混合/规则、W2-005 批量、W2-006 编码/严格模式、W2-007 CPU 快筛、W2-008 语料/差分/基准；CI 6/6 | 未验证项见 [W2-SIGNOFF](W2-SIGNOFF.md)；**W2-001 GPU 已 Deferred**；见 [W2-PLAN](W2-PLAN.md) |
 | **W3 桌面 GUI** | **✅ 已签核 GO（有条件，2026-11-29）** | W3-001…W3-006：C ABI v1、Avalonia 骨架、Setup/Run/Result、四模式、统计报告、诊断/稳定性；PR #41 CI 7/7 | 未验证项见 [W3-SIGNOFF](W3-SIGNOFF.md)；W4 安装包/签名/随包引擎；不自动解压 |
-| **W4 全栈交付** | 未开始 | ADR-0004 策略 | 单一 Full 安装包、UnRAR/hashcat 随包、签名、崩溃转储、zh/en |
+| **W4 全栈交付** | **计划稿（2026-11-29）** | ADR-0004 策略；[W4-PLAN](W4-PLAN.md) 已定义 W4-001…W4-009 与 G1–G8 | 单一 Full 安装包、UnRAR/hashcat 随包、签名、崩溃隐私与干净机器证据 |
 | **W5 Windows Beta** | 未开始 | — | 性能/模糊/兼容性/AV/文档 |
 | **D1–D3 其他平台** | **Deferred** | 接口保留 | Linux/macOS/Android/HarmonyOS 前端与打包 |
 
