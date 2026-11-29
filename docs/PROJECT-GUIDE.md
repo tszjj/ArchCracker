@@ -173,6 +173,7 @@ ArchCracker 是一个**只做授权恢复**的压缩包密码恢复工具：
 | [W3-004 攻击模式扩展](tasks/W3-004-attack-modes-recovery.md) | 四种攻击模式、估算门禁、encoding/strict、checkpoint/resume、审计 P2 影响分析 | 已验收（2026-11-29），61 tests + PR #40 CI 7/7（run `46178149170`） |
 | [W3-005 报告体验](tasks/W3-005-report-experience.md) | 统计 ABI、Run/Result 报告、错误分类、日志脱敏、键盘/高 DPI/无障碍 | 设计目标定稿（2026-11-29），未实现 |
 | [CL-W3-001](CL-W3-001.md) | W3-001 变更说明、影响范围、风险与回滚方案 | 已创建，随评审修复更新 |
+| [C ABI v1 兼容扩展登记](ABI-EXTENSIONS.md) | v1 冻结边界、`acx_inspect` / `ACX_ERR_CHECKPOINT` / `acx_stats` 扩展登记、V2 规划条件 | 登记稿（2026-11-29）；`ACX_ABI_VERSION=1`，V2 待多平台完成后规划 |
 | [W3 Windows GUI 设计大纲](tasks/W3-windows-gui-outline.md) | Avalonia 12 架构、模块、C ABI v1、交互规范、优先级 | 设计大纲（2026-11-28）；分支 `windows-gui` |
 | [W2-001 hashcat GPU spike](tasks/W2-001-hashcat-spike.md) | ZIP AES/RAR5 提 hash + 外部 hashcat + CPU 回退 | **Deferred（W2 不启动）** |
 | [docs/benchmarks/w1-zipcrypto.md](benchmarks/w1-zipcrypto.md) | ZIP 字典吞吐非正式基线 | 已记录 |

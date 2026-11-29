@@ -105,7 +105,7 @@ W3-001 C ABI v1 ──► W3-002 Avalonia 骨架 ──► W3-003 Setup/Run/Resu
 
 ### W3-005：报告、统计与交互体验
 
-> 设计目标与审计 P2 影响分析见 [`docs/tasks/W3-005-report-experience.md`](tasks/W3-005-report-experience.md)。FFI-03、CORE-11、CLI-06、CLI-08 为实现前置修复项。
+> 设计目标与审计 P2 影响分析见 [`docs/tasks/W3-005-report-experience.md`](tasks/W3-005-report-experience.md)。FFI-03、CORE-11、CLI-06、CLI-08 为实现前置修复项。`acx_stats` 作为 `EXT-003` 登记于 [`docs/ABI-EXTENSIONS.md`](ABI-EXTENSIONS.md)，保持 `ACX_ABI_VERSION=1`。
 
 - Role: frontend-engineer + qa-engineer + reviewer
 - Branch: `windows-gui`

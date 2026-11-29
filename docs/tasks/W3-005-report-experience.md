@@ -51,6 +51,8 @@ Run 统计 → 终态/错误分类 → Result 报告 → 文本导出 → 键盘
 
 `AUDIT-FFI-03` 必须在本切片关闭。GUI 不解析 CLI stdout，也不从日志文本推断统计。
 
+`acx_stats` 作为 `EXT-003` 登记在 `docs/ABI-EXTENSIONS.md`：它是 ABI v1 兼容 additive extension，不是 v1 布局补丁，也不是 v1.1；`ACX_ABI_VERSION` 保持 `1`，V2 留待多平台完成后统一规划。
+
 新增非破坏性 ABI：
 
 ```c
