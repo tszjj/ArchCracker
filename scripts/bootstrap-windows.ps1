@@ -78,7 +78,7 @@ if (-not (Have 'cargo')) {
         & (Join-Path $env:CARGO_HOME 'bin\rustup.exe') toolchain install stable-x86_64-pc-windows-gnu --profile minimal
         & (Join-Path $env:CARGO_HOME 'bin\rustup.exe') default stable-x86_64-pc-windows-gnu
     }
-    [void](Add-PathEntries @((Join-Path $env:USERPROFILE '.cargo/bin')))
+    [void](Add-PathEntries @((Join-Path $env:USERPROFILE '.cargo\bin')))
     & (Join-Path $env:USERPROFILE '.cargo\bin\rustup.exe') component add rustfmt clippy
 }
 
@@ -87,7 +87,7 @@ $dotnetHome = Join-Path $env:LOCALAPPDATA 'Microsoft\dotnet'
 $sdkOk = $false
 if (Have 'dotnet') {
     $sdks = & dotnet --list-sdks 2>$null
-    $sdkOk = [bool]($sdks | Where-Object { $_ -match '^10/.' })
+    $sdkOk = [bool]($sdks | Where-Object { $_ -match '^10\.' })
 }
 if (-not $sdkOk) {
     Write-Host '==> installing .NET 10 SDK (user-local)' -ForegroundColor Cyan
