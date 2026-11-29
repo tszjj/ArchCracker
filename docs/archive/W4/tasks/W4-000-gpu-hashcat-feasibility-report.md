@@ -2,7 +2,7 @@
 
 - 状态：已执行（2026-11-29），仅完成最小可行性验证
 - 分支：`eval/w4-000-hashcat-minimal`
-- 目标文档：`docs/archive/W4/tasks/W4-000-gpu-hashcat-feasibility.md`（在独立 `docs/w4-000-gpu-hashcat-eval` 分支准备中，当前 `main` 尚无该文件）
+- 目标文档：[`W4-000-gpu-hashcat-feasibility.md`](W4-000-gpu-hashcat-feasibility.md)
 - 结论：**EXPERIMENTAL**
 - 授权边界：只使用本人在本机临时目录生成的小样本，没有访问任何用户归档
 
