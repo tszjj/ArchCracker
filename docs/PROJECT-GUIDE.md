@@ -84,10 +84,11 @@ ArchCracker 是一个**只做授权恢复**的压缩包密码恢复工具：
 │  ├─ adr/                                # 架构决策记录
 │  ├─ tasks/                              # 当前任务：W2-001 hashcat W4 输入
 │  ├─ benchmarks/                         # 当前引用的 W1 正式基准（W1-008/009/010）
-│  ├─ archive/                            # W1–W3 已完成阶段的历史文档
+│  ├─ archive/                            # W1–W3 历史文档 + W4 预期目标
 │  │  ├─ W1/{tasks,benchmarks}/           # W1 任务与非正式基线
 │  │  ├─ W2/{tasks,benchmarks}/           # W2 任务与历史基准
-│  │  └─ W3/{tasks,audit}/                # W3 任务、早期大纲与后端审计
+│  │  ├─ W3/{tasks,audit}/                # W3 任务、早期大纲与后端审计
+│  │  └─ W4/tasks/                        # W4-001…009 预期目标（未实现）
 │  ├─ agents/                             # Agent 协作规范 + 7 个角色提示词
 │  └─ analysis/                           # 工具与可行性研究（内部资料）
 │
@@ -147,7 +148,7 @@ ArchCracker 是一个**只做授权恢复**的压缩包密码恢复工具：
 
 | 文件 | 内容 | 状态 |
 |---|---|---|
-| [文档归档区索引](archive/README.md) | W1–W3 历史文档的目录、事实源边界与引用规则 | 现行索引；归档内容仅作追溯 |
+| [文档归档区索引](archive/README.md) | W1–W3 历史文档、W4 预期目标的目录与引用规则 | 现行索引；W1–W3 仅作追溯，W4 预期目标未实现 |
 | [W2-001 hashcat GPU spike](tasks/W2-001-hashcat-spike.md) | ZIP AES/RAR5 提 hash + 外部 hashcat + CPU 回退 | **Deferred（W2 不启动；W4 启动前评审）** |
 | [W1-008 基准](benchmarks/W1-008.md) | 1M × 1GB ZIP/7z/RAR 早期 oracle 基线 | 当前引用；准出数字以 W1-010 为准 |
 | [W1-009 基准](benchmarks/W1-009.md) | RAR5 快筛吞吐与回退边界 | 当前引用 |
