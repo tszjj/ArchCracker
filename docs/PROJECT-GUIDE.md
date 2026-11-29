@@ -153,7 +153,7 @@ ArchCracker 是一个**只做授权恢复**的压缩包密码恢复工具：
 | [W1-008 正式基准](tasks/W1-008-benchmark.md) | 1M × 1GB ZIP/7z/RAR | 完成（PR #14 已合并；准出数字见 W1-010） |
 | [W1-009 RAR5 快筛](tasks/W1-009-rar5-fast-check.md) | 进程内 check + 外部确认 | 完成（PR #15 已合并；法务复核附条件通过） |
 | [W1-010 准出硬化](tasks/W1-010-w1-hardening.md) | ZIP 10⁷、暂停/停止矩阵、签核 | 完成（[W1-SIGNOFF](W1-SIGNOFF.md)） |
-| [W1 评估](W1-ASSESSMENT.md) | W1 交付物与 W2 准入意见 | GO（已签核） |
+| [W1 评估（归档）](archive/W1-ASSESSMENT.md) | W1 交付物与 W2 准入意见 | 历史记录；现行状态见 W1-SIGNOFF |
 | [W2 计划](W2-PLAN.md) | W2 工作包/顺序/退出标准 | 已批准启动（W1 signoff 2026-11-26） |
 | [W2-002 掩码需求](tasks/W2-002-mask-requirements.md) | 表达式约定、限值、空间/时间估算、24h 容量、checkpoint 指纹 | 首版完成（PR #23） |
 | [W2-002 基准](benchmarks/W2-002.md) | 1M 掩码 / ZIP 回归 | 已记录 |
@@ -164,7 +164,6 @@ ArchCracker 是一个**只做授权恢复**的压缩包密码恢复工具：
 | [W2-006 编码变体与严格模式](tasks/W2-006-encoding-strict.md) | 非 ASCII 编码变体、严格模式开关、编码/快筛计数 | 首版完成（PR #33 已合并） |
 | [W2-007 CPU 快筛补全](tasks/W2-007-cpu-fast-filters.md) | 统一快筛契约、ZIP/AES verifier 计数、7z 指标、RAR4 `-hp` no-go、严格模式覆盖、快筛计数 | 已合入 `main`（PR #36，merge `c4cdbc2`）；全量差分/1M 基准留 W2-008 |
 | [W2-008 语料/差分/基准](tasks/W2-008-corpus-differential-benchmark.md) | 语料生成脚本、oracle 差分、W2-007 判据证据、1M 基准、Windows 全栈验证 | 本地验证完成（2026-11-28）；证据见 [W2-008 基准](benchmarks/W2-008.md)；CI 待恢复 |
-| [W2 阶段准出规划](W2-EXIT-PLAN.md) | 准出门 G1–G7、阶段 P0–P5、证据映射、两级结论、签核模板 | 规划稿（2026-11-28），正式签核待 CI 恢复 |
 | [开发进度归档（2026-11-28）](DEV-ARCHIVE-2026-11-28.md) | W1→W2-007 冻结快照、本地开发约定、Windows 全栈验证清单 | 本地分支 `docs/local-dev-w2-008`，未推送远端 |
 | [W3 阶段目标划分](W3-PLAN.md) | W3-001…W3-006 切片、准出标准、角色与 W4 边界 | W3-001…W3-006 已验收，W3 GO（有条件）；PR #41 CI 7/7；分支 `windows-gui` |
 | [W3-001 C ABI v1](tasks/W3-001-cabi-v1.md) | `acx.h` v1、FFI 薄层、回调/状态/错误、C/C# smoke | 本地验证完成（2026-11-28） |
