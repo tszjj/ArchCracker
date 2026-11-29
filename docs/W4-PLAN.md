@@ -2,7 +2,7 @@
 
 - 状态：计划稿（2026-11-29）；W3 已签核 GO（有条件），W4 待启动
 - 基线：`main @ 7e10d8b`；上游证据见 [`W3-SIGNOFF.md`](W3-SIGNOFF.md)
-- 工作规则：从最新 `main` 创建短生命周期分支；**一分支一目标、一 PR 一目标**；AI Agent 在每次创建/合并 PR 前必须取得用户明确确认
+- 工作规则：从最新 `main` 创建短生命周期分支；**一分支一目标、一 PR 一目标**；阶段任务完成后可直接创建 PR，合并 `main` 前必须取得用户二次确认
 - 平台：Windows 10/11 x64；Linux/macOS/Android/HarmonyOS 继续 Deferred
 - 设计依据：[`ADR-0004`](adr/0004-bundled-engines.md)、[`roadmap.md`](roadmap.md) W4、[`windows-plan.md`](windows-plan.md) §7、[`licensing.md`](licensing.md)
 - W4 产出：`docs/W4-SIGNOFF.md`；本文只是目标与准出依据，**最终结论只以签核文件为准**
@@ -147,7 +147,7 @@
 | G4 发布产物与签名 | 产物口径、strip/符号策略明确；签名或明确标注测试签名；证书不入库 | W4-003/W4-005 CI artifact、签名验证 |
 | G5 隐私与诊断 | 日志、报告、dump/诊断不泄露密码；首次启动授权提示存在 | W4-006/W4-007 测试与人工记录 |
 | G6 质量门禁 | 本地 Rust/C/C++/C#/GUI 全绿；相关 PR 远端 CI 全绿；文档链接无断裂 | 各 PR run id、`git diff --check`、链接检查 |
-| G7 可追溯证据 | 每个 PR 单一目标、用户确认记录、评审意见、产物版本和 SHA-256 可追溯 | PR 描述、reviewer/architect/release 意见 |
+| G7 可追溯证据 | 每个 PR 单一目标、合并 `main` 的二次确认记录、评审意见、产物版本和 SHA-256 可追溯 | PR 描述、reviewer/architect/release 意见、用户确认消息 |
 | G8 签核文件 | `W4-SIGNOFF.md` 逐条给出 PASS/FAIL/未验证与 GO/NO-GO；无 P0/P1 | W4-009 |
 
 ## 5. 工作顺序与依赖
@@ -191,7 +191,7 @@ W4-008 汇聚 W4-002/W4-004/W4-005/W4-006/W4-007 的证据后才可执行，不�
 | hashcat/GPU 矩阵不足 | 无法承诺 GPU 加速 | W2-001 单独 go/no-go；默认 CPU 完整可用，不写性能承诺 |
 | 安装包误报 | 用户无法安装 | Defender/SmartScreen 流程、签名、误报提交记录 |
 | 崩溃 dump 泄露敏感数据 | 隐私风险 | 默认关闭、脱敏测试、用户显式启用、诊断边界复核 |
-| 范围漂移 | 一 PR 多目标、评审困难 | 发现独立问题另开分支/PR；用户逐次确认 |
+| 范围漂移 | 一 PR 多目标、评审困难 | 发现独立问题另开分支/PR；阶段任务完成后直接创建 PR，但合并 `main` 前必须二次确认 |
 
 ## 8. W5 边界
 
@@ -210,6 +210,6 @@ W4-008 汇聚 W4-002/W4-004/W4-005/W4-006/W4-007 的证据后才可执行，不�
 STATUS: planned
 BASELINE: main @ 7e10d8b
 ROLE: release-engineer + frontend-engineer + core-engineer + qa + reviewer + architect
-NEXT: W4-001 third_party manifest/许可（单独分支、单独 PR、用户确认）
+NEXT: W4-001 third_party manifest/许可（单独分支、单独 PR；创建 PR 无需询问，合并 main 前二次确认）
 GATE: W4 准出只按本文 §4 + W4-SIGNOFF，不按局部任务清单自动判定
 ```
