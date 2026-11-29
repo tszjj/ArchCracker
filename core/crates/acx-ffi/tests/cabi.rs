@@ -5,8 +5,8 @@
 
 use acx::{
     acx_abi_version, acx_create, acx_destroy, acx_estimate, acx_inspect, acx_last_error, acx_pause,
-    acx_resume, acx_start, acx_status, acx_stop, AcxAttackSpec, AcxCallbacks, AcxConfig,
-    AcxEstimateInfo, AcxHandle, AcxInput, AcxInspectionInfo, AcxStatusInfo,
+    acx_resume, acx_start, acx_stats, acx_status, acx_stop, AcxAttackSpec, AcxCallbacks, AcxConfig,
+    AcxEstimateInfo, AcxHandle, AcxInput, AcxInspectionInfo, AcxStatsInfo, AcxStatusInfo,
     ACX_ENCRYPTION_ZIPCRYPTO, ACX_ERR_INVALID_ARG, ACX_ERR_IO, ACX_ERR_UNSUPPORTED, ACX_FORMAT_ZIP,
     ACX_NO_SELECTED_ENTRY, ACX_OK, ACX_RUN_FINISHED, ACX_RUN_IDLE, ACX_RUN_PAUSED, ACX_RUN_RUNNING,
     ACX_RUN_STOPPED,
@@ -259,6 +259,29 @@ fn c_abi_v1_runs_dictionary_attack() {
         info.eta_sec
     );
     assert!(!unsafe { acx_last_error(handle) }.is_null());
+
+    let mut stats = AcxStatsInfo {
+        struct_size: std::mem::size_of::<AcxStatsInfo>() as u32,
+        version: 1,
+        ..Default::default()
+    };
+    assert_eq!(unsafe { acx_stats(handle, &mut stats) }, ACX_OK);
+    assert!(
+        stats.elapsed_ms > 0,
+        "elapsed_ms must come from the terminal JobReport"
+    );
+    assert_eq!(
+        stats.fast_rejected,
+        stats.zip_verifier + stats.sevenz_first_block + stats.rar5_check_value
+    );
+    assert_eq!(
+        stats.encoding_attempts,
+        stats.fast_rejected + stats.full_attempted
+    );
+    assert!(stats.external_attempts <= stats.full_attempted);
+    assert!(stats.external_confirmed <= stats.external_attempts);
+    assert!(stats.completed_through <= stats.tried);
+    assert!(stats.tried <= stats.total);
 
     let capture = unsafe { Box::from_raw(user.cast::<Capture>()) };
     let hits = capture.hits.lock().expect("lock hits");

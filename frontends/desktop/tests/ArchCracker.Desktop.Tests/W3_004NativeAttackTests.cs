@@ -221,6 +221,7 @@ public sealed class W3_004NativeAttackTests
                 ((ICommand)vm.EstimateCommand).Execute(null);
                 ((ICommand)vm.StartCommand).Execute(null);
                 Assert.Equal(AcxRunStateKind.Running, WaitForRunning(vm, wizard.Dispatcher, wizard.Probe));
+                AssertLiveStats(vm, wizard.Dispatcher);
                 ((ICommand)vm.StopCommand).Execute(null);
                 Assert.Equal(JobOutcomeKind.Stopped, WaitForOutcome(vm, wizard.Dispatcher, wizard.Probe));
                 Assert.True(File.Exists(vm.CheckpointPath), "stop must save the checkpoint");
@@ -335,7 +336,10 @@ public sealed class W3_004NativeAttackTests
             ((ICommand)vm.EstimateCommand).Execute(null);
             Assert.True(vm.CanStart, $"estimate={vm.EstimateText} error={vm.SetupErrorText}");
             ((ICommand)vm.StartCommand).Execute(null);
-            Assert.Equal(expectedOutcome, WaitForOutcome(vm, wizard.Dispatcher, wizard.Probe));
+            var actualOutcome = WaitForOutcome(vm, wizard.Dispatcher, wizard.Probe);
+            Assert.True(
+                actualOutcome == expectedOutcome,
+                $"expected={expectedOutcome} actual={actualOutcome} result={vm.ResultText} report={vm.Report} log={string.Join(" | ", vm.Log)}");
             Assert.Equal(expectPassword, vm.HasPassword);
             if (expectPassword) Assert.Equal(Password, vm.PasswordText);
         }
@@ -363,6 +367,19 @@ public sealed class W3_004NativeAttackTests
         return AcxRunStateKind.Unknown;
     }
 
+    private static void AssertLiveStats(MainWindowViewModel vm, QueuedUiDispatcher dispatcher)
+    {
+        var deadline = DateTime.UtcNow.AddSeconds(5);
+        while ((vm.Stats?.ElapsedMs ?? 0) == 0 && DateTime.UtcNow < deadline)
+        {
+            dispatcher.Drain();
+            Thread.Sleep(20);
+        }
+        Assert.True(vm.Stats is not null, "live stats snapshot must be available while running");
+        Assert.True(vm.Stats.ElapsedMs > 0, "live elapsed_ms must be published by the progress hook");
+        Assert.True(vm.Stats.Total > 0, "live total must be published by the progress hook");
+    }
+
     private static JobOutcomeKind WaitForOutcome(
         MainWindowViewModel vm,
         QueuedUiDispatcher dispatcher,
@@ -376,17 +393,27 @@ public sealed class W3_004NativeAttackTests
         }
         Assert.True(probe.Finished.IsSet, "GUI attack timed out");
         dispatcher.Drain();
+        var reportDeadline = DateTime.UtcNow.AddSeconds(10);
+        while (vm.Report is null && DateTime.UtcNow < reportDeadline)
+        {
+            dispatcher.Drain();
+            Thread.Sleep(20);
+        }
+        Assert.True(vm.Report is not null, $"report was not assembled; result={vm.ResultText}");
         return vm.Outcome;
     }
 
     private static WizardHarness CreateWizard()
     {
+        var library = FindRepoFile("core", "target", "debug", "acx.dll");
+        Assert.True(library is not null, "build core/target/debug/acx.dll before native tests");
+        AcxNative.Configure(library);
         var dispatcher = new QueuedUiDispatcher();
         var router = new NativeCallbackRouter(dispatcher);
         var probe = new CallbackProbe(router);
         var bridge = new AcxCallbackBridge(probe);
         var vm = new MainWindowViewModel(
-            new KernelService(),
+            new KernelService(FindRepoFile("core", "target", "debug", "acx.dll")),
             new FakeLocalizationService(),
             new FakeThemeService(),
             router,

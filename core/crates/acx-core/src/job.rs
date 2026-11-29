@@ -40,7 +40,7 @@ pub const PROGRESS_INTERVAL: Duration = Duration::from_millis(100);
 
 /// Snapshot callback used by presentation layers. It is invoked from a core
 /// background thread and must not call back into the same job synchronously.
-pub type ProgressHook = Arc<dyn Fn(RunProgress) + Send + Sync>;
+pub type ProgressHook = Arc<dyn Fn(RunProgress, JobStats) + Send + Sync>;
 
 /// Owns the optional progress thread and stops it on every return path.
 struct ProgressReporter {
@@ -48,26 +48,33 @@ struct ProgressReporter {
     thread: Option<thread::JoinHandle<()>>,
     context: Arc<RunContext>,
     hook: ProgressHook,
+    stats: Arc<dyn Fn() -> JobStats + Send + Sync>,
 }
 
 impl ProgressReporter {
-    fn start(context: Arc<RunContext>, hook: ProgressHook) -> Self {
+    fn start(
+        context: Arc<RunContext>,
+        hook: ProgressHook,
+        stats: Arc<dyn Fn() -> JobStats + Send + Sync>,
+    ) -> Self {
         let finished = Arc::new(AtomicBool::new(false));
         let thread_finished = Arc::clone(&finished);
         let thread_context = Arc::clone(&context);
         let thread_hook = Arc::clone(&hook);
+        let thread_stats = Arc::clone(&stats);
         let thread = thread::spawn(move || loop {
             thread::sleep(PROGRESS_INTERVAL);
             if thread_finished.load(Ordering::SeqCst) {
                 break;
             }
-            thread_hook(thread_context.snapshot());
+            thread_hook(thread_context.snapshot(), thread_stats());
         });
         Self {
             finished,
             thread: Some(thread),
             context,
             hook,
+            stats,
         }
     }
 }
@@ -80,7 +87,8 @@ impl Drop for ProgressReporter {
         }
         // Contract: exactly one final snapshot after the reporter stops. The
         // worker-thread hook cannot race with the final FFI state write.
-        (self.hook)(self.context.snapshot());
+        let stats = (self.stats)();
+        (self.hook)(self.context.snapshot(), stats);
     }
 }
 
@@ -963,8 +971,12 @@ pub fn run_job_with_progress(
         Arc::clone(&finished),
         Arc::clone(&monitor_error),
     );
-    let _progress_reporter =
-        progress_hook.map(|hook| ProgressReporter::start(Arc::clone(&context), hook));
+    let stats_counters = Arc::clone(&scheduler_counters);
+    let stats_factory_ref = Arc::clone(&stats_factory);
+    let stats_snapshot: Arc<dyn Fn() -> JobStats + Send + Sync> =
+        Arc::new(move || job_stats(&stats_counters, &stats_factory_ref, archive_baseline));
+    let _progress_reporter = progress_hook
+        .map(|hook| ProgressReporter::start(Arc::clone(&context), hook, stats_snapshot));
 
     let outcome = scheduler::run_with_source(factory, prepared.source, Arc::clone(&context));
     finished.store(true, Ordering::SeqCst);

@@ -154,6 +154,28 @@ typedef struct AcxStatusInfo {
     uint64_t reserved[4];
 } AcxStatusInfo;
 
+/* Additive v1 statistics endpoint: read-only job counters. No password or
+ * candidate bytes are returned. `reserved` must be zeroed by the caller. */
+typedef struct AcxStatsInfo {
+    uint32_t struct_size;
+    uint32_t version;
+    uint64_t elapsed_ms;
+    uint64_t tried;
+    uint64_t completed_through;
+    uint64_t total;
+    uint64_t encoding_attempts;
+    uint64_t encoding_candidates;
+    uint64_t encoding_variants_skipped;
+    uint64_t fast_rejected;
+    uint64_t zip_verifier;
+    uint64_t sevenz_first_block;
+    uint64_t rar5_check_value;
+    uint64_t full_attempted;
+    uint64_t external_attempts;
+    uint64_t external_confirmed;
+    uint64_t reserved[8];
+} AcxStatsInfo;
+
 typedef enum AcxEncryption {
     ACX_ENCRYPTION_NONE = 0,
     ACX_ENCRYPTION_ZIPCRYPTO = 1,
@@ -212,6 +234,8 @@ ACX_API AcxStatus acx_pause(AcxHandle* handle);
 ACX_API AcxStatus acx_resume(AcxHandle* handle);
 ACX_API AcxStatus acx_stop(AcxHandle* handle);
 ACX_API AcxStatus acx_status(AcxHandle* handle, AcxStatusInfo* info);
+/* Additive v1 endpoint EXT-003: read-only statistics snapshot. */
+ACX_API AcxStatus acx_stats(const AcxHandle* handle, AcxStatsInfo* info);
 ACX_API AcxStatus acx_estimate(const AcxAttackSpec* spec, AcxEstimateInfo* info);
 /* Copy the returned string immediately; do not cache the pointer. When called
  * from inside a native callback, a static reentrancy diagnostic is returned. */

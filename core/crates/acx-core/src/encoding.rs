@@ -403,16 +403,17 @@ impl ArchiveSession for EncodingSession {
             return Ok(PasswordTest::Miss);
         }
         for variant in variants {
-            self.counters.attempts.fetch_add(1, Ordering::Relaxed);
             let result = self.inner.test_password(&variant)?;
             if self.inner.was_variant_skipped() {
                 // An engine-level encoding skip is a skipped variant, not an
                 // attempt. `job_stats` folds `ArchiveStats::encoding_skipped`
-                // into variants_skipped, so undo the attempt here to keep
-                // attempts = fast_rejected + full_attempted (W2-007 §4.4).
-                self.counters.attempts.fetch_sub(1, Ordering::Relaxed);
+                // into variants_skipped, so do not increment attempts here.
+                // Incrementing before the test and subtracting afterwards left
+                // a transient snapshot where attempts temporarily violated
+                // attempts = fast_rejected + full_attempted (AUDIT-CORE-11).
                 continue;
             }
+            self.counters.attempts.fetch_add(1, Ordering::Relaxed);
             if result == PasswordTest::Hit {
                 return Ok(PasswordTest::Hit);
             }

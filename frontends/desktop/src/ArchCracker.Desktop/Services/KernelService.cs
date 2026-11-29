@@ -13,10 +13,12 @@ public sealed class KernelService : IKernelService
 
     public KernelService(string? libraryPath = null)
     {
+        StatsAvailable = false;
         try
         {
             LibraryPath = AcxNative.ResolveLibraryPath(libraryPath);
             AcxNative.Configure(LibraryPath);
+            StatsAvailable = AcxNative.HasStatsExport();
             Integrity = AcxNative.VerifyLibrary(LibraryPath);
             if (Integrity == AcxLibraryIntegrity.Mismatch)
                 throw new InvalidDataException($"Native library hash mismatch: {LibraryPath}.sha256");
@@ -29,6 +31,8 @@ public sealed class KernelService : IKernelService
     }
 
     public string LibraryPath { get; }
+
+    public bool StatsAvailable { get; private set; }
 
     public AcxLibraryIntegrity Integrity { get; private set; } = AcxLibraryIntegrity.NotPinned;
 
@@ -102,6 +106,18 @@ public sealed class KernelService : IKernelService
             info.Rate,
             info.EtaSec,
             AcxStatusMap.FromCode(info.LastStatus));
+    }
+
+    public AcxStatsInfo GetStats(AcxJobHandle handle)
+    {
+        var info = AcxStatsInfo.Create();
+        var status = AcxNative.Stats(handle.DangerousGetHandle(), ref info);
+        if (status != (int)AcxStatusKind.Ok)
+        {
+            var message = AcxNative.CopyUtf8(AcxNative.LastError(handle.DangerousGetHandle()));
+            throw new InvalidOperationException($"acx_stats failed ({status}): {message}");
+        }
+        return info;
     }
 
     public AcxStatusKind Start(AcxJobHandle handle, in AcxAttackSpec spec, in AcxCallbacks callbacks)

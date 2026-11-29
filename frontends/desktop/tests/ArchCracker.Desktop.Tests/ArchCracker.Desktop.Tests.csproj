@@ -20,4 +20,10 @@
     <Compile Include="../../../shared/dotnet/ZipCryptoFixture.cs" Link="Fixtures/ZipCryptoFixture.cs" />
     <Content Include="../../../shared/i18n/*.json" Link="i18n/%(Filename)%(Extension)" CopyToOutputDirectory="PreserveNewest" />
   </ItemGroup>
+
+  <Target Name="CopyNativeLibraryForTests" AfterTargets="Build"
+          Condition="Exists('$(MSBuildProjectDirectory)/../../../core/target/debug/acx.dll')">
+    <Copy SourceFiles="$(MSBuildProjectDirectory)/../../../core/target/debug/acx.dll"
+          DestinationFolder="$(OutDir)" SkipUnchangedFiles="false" />
+  </Target>
 </Project>

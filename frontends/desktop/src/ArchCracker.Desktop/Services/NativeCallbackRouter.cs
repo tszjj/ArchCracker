@@ -28,6 +28,15 @@ public sealed class NativeCallbackRouter : INativeCallbackSink
         _progressThrottle.Reset();
     }
 
+    public void Post(Action action)
+    {
+        var generation = Volatile.Read(ref _generation);
+        _dispatcher.Post(() =>
+        {
+            if (IsCurrent(generation)) action();
+        });
+    }
+
     public event Action<ProgressSnapshot>? Progress;
     public event Action<string>? Hit;
     public event Action<byte[]>? HitBytes;

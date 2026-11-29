@@ -10,7 +10,7 @@
 use acx_core::archive::ArchiveInfo;
 use acx_core::encoding::EncodingSelection;
 use acx_core::error::AcxError;
-use acx_core::job::{self, AttackConfig, JobObserver, JobPreview, JobSpec, ProgressHook};
+use acx_core::job::{self, AttackConfig, JobObserver, JobPreview, JobSpec, JobStats, ProgressHook};
 use acx_core::scheduler::{RunControl, RunProgress};
 use std::cell::{Cell, RefCell};
 use std::ffi::{c_char, c_void, CStr, CString};
@@ -429,6 +429,28 @@ pub struct AcxEstimateInfo {
     pub reserved: [u64; 4],
 }
 
+#[repr(C)]
+#[derive(Default)]
+pub struct AcxStatsInfo {
+    pub struct_size: u32,
+    pub version: u32,
+    pub elapsed_ms: u64,
+    pub tried: u64,
+    pub completed_through: u64,
+    pub total: u64,
+    pub encoding_attempts: u64,
+    pub encoding_candidates: u64,
+    pub encoding_variants_skipped: u64,
+    pub fast_rejected: u64,
+    pub zip_verifier: u64,
+    pub sevenz_first_block: u64,
+    pub rar5_check_value: u64,
+    pub full_attempted: u64,
+    pub external_attempts: u64,
+    pub external_confirmed: u64,
+    pub reserved: [u64; 8],
+}
+
 #[derive(Clone, Copy, Default)]
 struct CallbackSet {
     on_progress: ProgressFn,
@@ -549,6 +571,9 @@ struct HandleInner {
     control: Option<Arc<RunControl>>,
     worker: Option<JoinHandle<()>>,
     progress: ProgressSnapshot,
+    stats: JobStats,
+    completed_through: u64,
+    elapsed_ms: u64,
     last_status: i32,
     last_error: CString,
     callbacks: Arc<CallbackSet>,
@@ -566,6 +591,18 @@ fn lock_inner(inner: &Mutex<HandleInner>) -> MutexGuard<'_, HandleInner> {
 
 fn update_progress(inner: &Mutex<HandleInner>, progress: ProgressSnapshot) {
     lock_inner(inner).progress = progress;
+}
+
+fn update_stats(
+    inner: &Mutex<HandleInner>,
+    stats: JobStats,
+    completed_through: u64,
+    elapsed: std::time::Duration,
+) {
+    let mut state = lock_inner(inner);
+    state.stats = stats;
+    state.completed_through = completed_through;
+    state.elapsed_ms = u64::try_from(elapsed.as_millis()).unwrap_or(u64::MAX);
 }
 
 /// Publish a state transition only while the handle is still in one of the
@@ -837,6 +874,9 @@ fn create_impl(
             control: None,
             worker: None,
             progress: ProgressSnapshot::default(),
+            stats: JobStats::default(),
+            completed_through: 0,
+            elapsed_ms: 0,
             last_status: ACX_OK,
             last_error: CString::default(),
             callbacks: Arc::new(CallbackSet::default()),
@@ -898,8 +938,14 @@ fn start_impl(
     let hook_state = Arc::clone(&state);
     let hook_callbacks = Arc::clone(&callbacks);
     let hook_gate = Arc::clone(&gate);
-    let hook: ProgressHook = Arc::new(move |progress: RunProgress| {
+    let hook: ProgressHook = Arc::new(move |progress: RunProgress, stats: JobStats| {
         let (rate, eta_sec) = progress_values(&progress);
+        update_stats(
+            &hook_state,
+            stats,
+            progress.completed_through,
+            progress.elapsed,
+        );
         update_progress(
             &hook_state,
             ProgressSnapshot {
@@ -940,6 +986,9 @@ fn start_impl(
     }
     inner.state = HandleState::Running;
     inner.progress = ProgressSnapshot::default();
+    inner.stats = JobStats::default();
+    inner.completed_through = 0;
+    inner.elapsed_ms = 0;
     inner.last_status = ACX_OK;
     inner.callbacks = Arc::clone(&callbacks);
     inner.control = Some(Arc::clone(&control));
@@ -979,8 +1028,16 @@ fn start_impl(
                 }
                 // The final progress hook has already published rate/ETA; keep
                 // those display values while replacing tried/total with the
-                // authoritative report counters.
-                let displayed = lock_inner(&state).progress;
+                // authoritative report counters. Snapshot stats before the
+                // password Vec is moved into the hit callback.
+                let displayed = {
+                    let mut inner = lock_inner(&state);
+                    inner.stats = report.stats;
+                    inner.completed_through = report.completed_through;
+                    inner.elapsed_ms =
+                        u64::try_from(report.elapsed.as_millis()).unwrap_or(u64::MAX);
+                    inner.progress
+                };
                 finish_state(
                     &state,
                     final_state,
@@ -1168,6 +1225,48 @@ fn status_impl(
     Ok(())
 }
 
+fn stats_impl(
+    handle: *const AcxHandle,
+    info: *mut AcxStatsInfo,
+) -> std::result::Result<(), AcxError> {
+    if in_callback() {
+        return Err(reject_reentrant("acx_stats"));
+    }
+    if handle.is_null() {
+        return Err(AcxError::Attack("handle is null".to_string()));
+    }
+    if info.is_null() {
+        return Err(AcxError::Attack("stats info is null".to_string()));
+    }
+    // SAFETY: caller supplies a valid stats struct for the duration of the call.
+    let native = unsafe { &mut *info };
+    validate_layout(
+        native.struct_size,
+        native.version,
+        size_of::<AcxStatsInfo>(),
+    )?;
+    // SAFETY: handle was validated above and is borrowed read-only.
+    let handle_ref = unsafe { &*handle };
+    let inner = lock_inner(&handle_ref.inner);
+    let progress = inner.progress;
+    let stats = inner.stats;
+    native.elapsed_ms = inner.elapsed_ms;
+    native.tried = progress.tried;
+    native.completed_through = inner.completed_through;
+    native.total = progress.total;
+    native.encoding_attempts = stats.encoding.attempts;
+    native.encoding_candidates = stats.encoding.candidates;
+    native.encoding_variants_skipped = stats.encoding.variants_skipped;
+    native.fast_rejected = stats.fast_rejected;
+    native.zip_verifier = stats.by_filter.zip_verifier;
+    native.sevenz_first_block = stats.by_filter.sevenz_first_block;
+    native.rar5_check_value = stats.by_filter.rar5_check_value;
+    native.full_attempted = stats.full_attempted;
+    native.external_attempts = stats.external_attempts;
+    native.external_confirmed = stats.external_confirmed;
+    Ok(())
+}
+
 fn destroy_impl(handle: *mut AcxHandle) {
     if in_callback() {
         set_last_error("acx_destroy cannot be called from a native callback");
@@ -1286,6 +1385,18 @@ pub unsafe extern "C" fn acx_status(handle: *mut AcxHandle, info: *mut AcxStatus
     })
 }
 
+/// Copy the current read-only statistics snapshot into `info`.
+///
+/// # Safety
+/// `handle` must be null or a live handle; `info` must be a valid writable
+/// `AcxStatsInfo` with `struct_size`/`version` initialized.
+#[no_mangle]
+pub unsafe extern "C" fn acx_stats(handle: *const AcxHandle, info: *mut AcxStatsInfo) -> i32 {
+    guard("acx_stats", || {
+        finish_handle(handle as *mut AcxHandle, stats_impl(handle, info))
+    })
+}
+
 /// Last error for the handle, or the thread-local error when handle is null.
 /// The returned pointer is copied into a caller-thread buffer and stays valid
 /// until the next `acx_last_error` call or failing call on this thread. When
@@ -1333,6 +1444,26 @@ mod tests {
         assert_eq!(cstr(acx_version()), acx_core::VERSION);
         assert_eq!(cstr(acx_status_name(ACX_OK)), "ACX_OK");
         assert_eq!(cstr(acx_status_name(99)), "ACX_ERR_UNKNOWN");
+    }
+
+    #[test]
+    fn stats_layout_and_optional_endpoint() {
+        assert_eq!(size_of::<AcxStatsInfo>(), 184);
+        let mut handle: *mut AcxHandle = std::ptr::dangling_mut();
+        assert_eq!(unsafe { acx_create(std::ptr::null(), &mut handle) }, ACX_OK);
+
+        let mut info = AcxStatsInfo {
+            struct_size: size_of::<AcxStatsInfo>() as u32,
+            version: 1,
+            ..Default::default()
+        };
+        assert_eq!(unsafe { acx_stats(handle, &mut info) }, ACX_OK);
+        assert_eq!(info.elapsed_ms, 0);
+        assert_eq!(info.tried, 0);
+
+        info.version = 2;
+        assert_eq!(unsafe { acx_stats(handle, &mut info) }, ACX_ERR_INVALID_ARG);
+        unsafe { acx_destroy(handle) };
     }
 
     #[test]

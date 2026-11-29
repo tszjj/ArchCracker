@@ -65,7 +65,7 @@
 |---|---|---|---|---|---|---|
 | EXT-001 | `acx_inspect` / `AcxInspectionInfo` | 新增函数 + 新增结构体 | **已实现** | W3-003 | 独立 endpoint；结构体带 `struct_size/version`；不改 `AcxStatusInfo` | `acx.h:202`；W3-003 任务文档；C# smoke `inspect=True` |
 | EXT-002 | `ACX_ERR_CHECKPOINT = 10` | 新增枚举值 | **已实现** | W3-004 | 追加在 `ACX_ERR_UNKNOWN = 9` 之后；旧绑定未知值回退 `Unknown` | `acx.h:46`；`AcxStatusMap.cs`；W3-004 测试 |
-| EXT-003 | `acx_stats` / `AcxStatsInfo` | 新增函数 + 新增结构体 | **计划中** | W3-005 | 独立 endpoint；结构体自描述；能力检测失败时 GUI 隐藏统计但攻击流程继续 | `docs/tasks/W3-005-report-experience.md` |
+| EXT-003 | `acx_stats` / `AcxStatsInfo` | 新增函数 + 新增结构体 | **已实现** | W3-005 | 独立 endpoint；结构体自描述；能力检测失败时 GUI 隐藏统计但攻击流程继续 | `docs/tasks/W3-005-report-experience.md`；C/C++/C# smoke |
 
 ### 2.1 EXT-001：`acx_inspect`
 
@@ -192,7 +192,7 @@ W3 准出仍按 `docs/W3-PLAN.md` §4：
 ```text
 ABI_BASELINE: v1
 ABI_VERSION_VALUE: 1
-EXTENSIONS: EXT-001(acx_inspect, implemented), EXT-002(ACX_ERR_CHECKPOINT, implemented), EXT-003(acx_stats, planned)
+EXTENSIONS: EXT-001(acx_inspect, implemented), EXT-002(ACX_ERR_CHECKPOINT, implemented), EXT-003(acx_stats, implemented)
 V2_POLICY: start after Windows/Android/HarmonyOS runtime evidence and only for breaking reorganization
-NEXT: W3-005 implements EXT-003 with capability detection and C/C++/C# smoke
+NEXT: W3-006 stability/signoff; V2 only after multi-platform runtime evidence
 ```

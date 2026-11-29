@@ -1,6 +1,6 @@
 # W3-005：报告、统计与交互体验 — 设计目标
 
-- 状态：设计目标定稿（2026-11-29），尚未实现
+- 状态：实现完成（2026-11-29，`windows-gui`；本地验证通过，待复审）
 - 分支：`windows-gui`
 - 前置基线：`windows-gui @ 3fdf330`（PR #40 合并后的 W3-001…W3-004 成果）
 - 角色：frontend-engineer 主责，core-engineer 支持统计 ABI，qa-engineer 负责差分与平台冒烟，reviewer/architect/release 评审
@@ -224,10 +224,10 @@ AcxStatus acx_stats(const AcxHandle* handle, AcxStatsInfo* info);
 
 | ID | 问题 | 影响 | 处理 |
 |---|---|---|---|
-| FFI-03 | ABI 无统计字段通道 | Result 报告与 Run 统计无法实现 | 新增 `acx_stats`，不改 v1 布局 |
-| CORE-11 | 编码统计瞬时不一致 | 报告公式可能不成立 | 改为 skip 后一次性修正或由 fast/full 派生；补守恒测试 |
-| CLI-06 | Stopped/Cancelled 展示与退出语义不完整 | 破坏 GUI↔CLI 差分 | 统一文案、summary 与退出优先级 |
-| CLI-08 | 脆弱断言 | 统计差分不可信 | 改精确退出码与结构化字段解析 |
+| FFI-03 | ABI 无统计字段通道 | Result 报告与 Run 统计无法实现 | **已修复**：新增 `acx_stats` / `AcxStatsInfo`（EXT-003），不改 v1 布局 |
+| CORE-11 | 编码统计瞬时不一致 | 报告公式可能不成立 | **已修复**：skip 不再先加后减；补守恒测试 |
+| CLI-06 | Stopped/Cancelled 展示与退出语义不完整 | 破坏 GUI↔CLI 差分 | **已修复**：single CANCELLED 输出、batch cancelled 退出优先级 |
+| CLI-08 | 脆弱断言 | 统计差分不可信 | **已修复**：字段片段解析 + CLI 单元测试 |
 
 ### 6.2 设计约束
 
@@ -260,6 +260,23 @@ AcxStatus acx_stats(const AcxHandle* handle, AcxStatsInfo* info);
 8. 新增测试显式执行或显式 skip；远端 CI 全绿；
 9. reviewer/architect/release 评审通过后才能进入 W3-006。
 
+## 7.1 实现记录
+
+- M1 ABI：新增 `acx_stats` / `AcxStatsInfo`，`ACX_ABI_VERSION=1`，C99/C++17/C# 布局与端到端断言通过；
+- M2 统计：Run 屏 ~10 Hz 刷新，Result 冻结终态快照，展示 fast/full/external 与 by_filter；
+- M3 报告：文本导出包含归档 basename、攻击摘要、统计、断点状态、错误分类，密码固定 `<redacted>`；
+- M4 隐私与交互：日志脱敏、错误分类、规则/运行/结果按钮自动化名称、Tab 顺序、`Esc` 停止/返回；
+- M5 前置修复：CORE-11、CLI-06、CLI-08；测试进程复制最新 `acx.dll`，避免 stale symbol。
+
+本地验证：Rust fmt / clippy / test / MSRV / cargo-deny / release、C99/C++/C# smoke 全绿；桌面测试 77 passed / 0 failed / 0 skipped（本机 WinRAR/UnRAR 可用）。测试项目构建时复制 `core/target/debug/acx.dll`，原生用例显式加载仓库内最新 DLL。复审补强：进度 hook 转发实时 `JobStats`，`acx_stats` 导出符号缺失时 GUI 隐藏统计而不改变终态。
+
+## 7.2 残留限制
+
+- 高 DPI 只做 Windows 本机人工冒烟，未自动化像素比较；
+- 报告仅提供 UTF-8 文本，JSON/HTML 延后；
+- sidecar 与崩溃转储采集仍归 W3-006；
+- RAR 外部引擎路径设置页仍为 P2。
+
 ## 8. 回滚方案
 
 - 未推送：`git reset --hard <W3-004 commit>`；
@@ -270,9 +287,9 @@ AcxStatus acx_stats(const AcxHandle* handle, AcxStatsInfo* info);
 ## 9. 交接格式
 
 ```text
-STATUS: planned（设计目标定稿，未实现）
+STATUS: implemented（本地验证通过，待 reviewer/architect/release 复审）
 BRANCH: windows-gui
 ROLE: frontend-engineer + core-engineer + qa-engineer
-NEXT: FFI-03/CORE-11/CLI-06/CLI-08 前置修复 → M1 统计 ABI → M2 Run/Result 报告 → M3 错误/日志/隐私 → M4 键盘/高 DPI/无障碍 → M5 GUI↔CLI 差分 → 评审
-RISKS: 统计 ABI 为新增函数；编码计数需先守恒；导出报告必须默认脱敏
+NEXT: 独立复审 → 全量门禁 → 提交并推送 windows-gui → 远端 CI → W3-006 稳定与签核
+RISKS: EXT-003 为 additive ABI；报告导出必须默认脱敏；高 DPI 需人工冒烟
 ```

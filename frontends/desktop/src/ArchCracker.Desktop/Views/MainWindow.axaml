@@ -3,7 +3,8 @@
         xmlns:vm="using:ArchCracker.Desktop.ViewModels"
         x:Class="ArchCracker.Desktop.Views.MainWindow"
         x:DataType="vm:MainWindowViewModel"
-        Width="1100" Height="760" MinWidth="920" MinHeight="680"
+        xmlns:automation="clr-namespace:Avalonia.Automation"
+        Width="1100" Height="760" MinWidth="640" MinHeight="560"
         DragDrop.AllowDrop="True"
         Title="ArchCracker">
     <Grid RowDefinitions="Auto,*,Auto" Margin="24" RowSpacing="16">
@@ -44,9 +45,11 @@
                                         <TextBlock Grid.Row="0" Text="{Binding CharsetLabel}" VerticalAlignment="Center" />
                                         <TextBox Grid.Row="0" Grid.Column="1" Text="{Binding Charset}" PlaceholderText="?l?d" />
                                         <TextBlock Grid.Row="0" Grid.Column="2" Text="{Binding MinLenLabel}" VerticalAlignment="Center" />
-                                        <NumericUpDown Grid.Row="0" Grid.Column="3" Minimum="1" Maximum="128" Value="{Binding MinLen}" Width="90" />
+                                        <NumericUpDown x:Name="MinLengthUpDown" Grid.Row="0" Grid.Column="3" Minimum="1" Maximum="128" Value="{Binding MinLen}" Width="90"
+                                                       AutomationProperties.Name="Minimum password length" />
                                         <TextBlock Grid.Row="0" Grid.Column="4" Text="{Binding MaxLenLabel}" VerticalAlignment="Center" />
-                                        <NumericUpDown Grid.Row="0" Grid.Column="5" Minimum="1" Maximum="128" Value="{Binding MaxLen}" Width="90" />
+                                        <NumericUpDown x:Name="MaxLengthUpDown" Grid.Row="0" Grid.Column="5" Minimum="1" Maximum="128" Value="{Binding MaxLen}" Width="90"
+                                                       AutomationProperties.Name="Maximum password length" />
                                     </Grid>
                                 </StackPanel>
                             </TabItem>
@@ -160,9 +163,9 @@
                         <TextBlock Text="{Binding ProgressText}" />
                     </StackPanel>
                     <WrapPanel Grid.Row="1" Grid.ColumnSpan="2" Orientation="Horizontal">
-                        <Button Content="{Binding PauseLabel}" Command="{Binding PauseCommand}" Margin="0,0,8,8" />
-                        <Button Content="{Binding RunResumeLabel}" Command="{Binding ResumeCommand}" Margin="0,0,8,8" />
-                        <Button Content="{Binding StopLabel}" Command="{Binding StopCommand}" Margin="0,0,8,8" />
+                        <Button Content="{Binding PauseLabel}" Command="{Binding PauseCommand}" Margin="0,0,8,8" TabIndex="10" AutomationProperties.Name="Pause attack" />
+                        <Button Content="{Binding RunResumeLabel}" Command="{Binding ResumeCommand}" Margin="0,0,8,8" TabIndex="11" AutomationProperties.Name="Resume attack" />
+                        <Button Content="{Binding StopLabel}" Command="{Binding StopCommand}" Margin="0,0,8,8" TabIndex="12" AutomationProperties.Name="Stop attack" />
                     </WrapPanel>
                     <Border Grid.Row="2" Grid.Column="0" Padding="12" CornerRadius="8" Background="{DynamicResource ThemeControlLowBrush}">
                         <DockPanel>
@@ -180,6 +183,9 @@
                             <TextBlock Text="{Binding ResumeStatusText}" TextWrapping="Wrap" IsVisible="{Binding HasCheckpointNotice}" />
                             <TextBlock Text="{Binding CheckpointText}" TextWrapping="Wrap" />
                             <TextBlock Text="{Binding ArchiveInfoText}" TextWrapping="Wrap" />
+                            <Expander Header="{Binding StatisticsLabel}" IsExpanded="False" IsVisible="{Binding HasStatistics}">
+                                <TextBlock Text="{Binding StatsText}" TextWrapping="Wrap" FontFamily="Consolas,Monospace" />
+                            </Expander>
                         </StackPanel>
                     </Border>
                 </Grid>
@@ -191,12 +197,20 @@
                     <TextBlock Text="{Binding PasswordText}" FontSize="24" FontWeight="SemiBold"
                                IsVisible="{Binding HasPassword}" TextWrapping="Wrap" />
                     <TextBlock Text="{Binding PasswordHex}" IsVisible="{Binding HasPassword}" TextWrapping="Wrap" Opacity="0.7" />
+                    <TextBlock Text="{Binding ErrorCategoryText}" TextWrapping="Wrap" />
                     <TextBlock Text="{Binding CheckpointText}" TextWrapping="Wrap" />
                     <WrapPanel Orientation="Horizontal">
-                        <Button Content="{Binding CopyPasswordLabel}" Command="{Binding CopyPasswordCommand}" Margin="0,0,8,8" />
-                        <Button Content="{Binding OpenFolderLabel}" Command="{Binding OpenFolderCommand}" Margin="0,0,8,8" />
-                        <Button Content="{Binding ResetLabel}" Command="{Binding ResetCommand}" Margin="0,0,8,8" />
+                        <Button Content="{Binding CopyPasswordLabel}" Command="{Binding CopyPasswordCommand}" Margin="0,0,8,8" TabIndex="20" AutomationProperties.Name="Copy recovered password" />
+                        <Button Content="{Binding OpenFolderLabel}" Command="{Binding OpenFolderCommand}" Margin="0,0,8,8" TabIndex="21" AutomationProperties.Name="Open archive folder" />
+                        <Button Content="{Binding ExportReportLabel}" Command="{Binding ExportReportCommand}" Margin="0,0,8,8" TabIndex="22" AutomationProperties.Name="Export report" />
+                        <Button Content="{Binding ResetLabel}" Command="{Binding ResetCommand}" Margin="0,0,8,8" TabIndex="23" AutomationProperties.Name="Start over" />
                     </WrapPanel>
+                    <Expander Header="{Binding ReportLabel}" IsExpanded="True">
+                        <ScrollViewer MaxHeight="240" VerticalScrollBarVisibility="Auto">
+                            <TextBlock Text="{Binding ReportText}" TextWrapping="Wrap" FontFamily="Consolas,Monospace" />
+                        </ScrollViewer>
+                    </Expander>
+                    <TextBlock Text="{Binding VerificationNote}" TextWrapping="Wrap" Opacity="0.8" />
                     <Border Padding="12" CornerRadius="8" Background="{DynamicResource ThemeControlLowBrush}">
                         <ScrollViewer MaxHeight="260" VerticalScrollBarVisibility="Auto">
                             <ItemsControl ItemsSource="{Binding Log}" />

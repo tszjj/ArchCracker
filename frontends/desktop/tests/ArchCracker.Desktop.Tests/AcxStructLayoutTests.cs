@@ -44,12 +44,17 @@ public sealed class AcxStructLayoutTests
         unsafe
         {
             Assert.Equal(72, sizeof(AcxInspectionInfo));
+            Assert.Equal(184, sizeof(AcxStatsInfo));
         }
         Assert.Equal(0, (int)Marshal.OffsetOf<AcxInspectionInfo>(nameof(AcxInspectionInfo.StructSize)));
         Assert.Equal(16, (int)Marshal.OffsetOf<AcxInspectionInfo>(nameof(AcxInspectionInfo.EntryCount)));
         Assert.Equal(24, (int)Marshal.OffsetOf<AcxInspectionInfo>(nameof(AcxInspectionInfo.SelectedIndex)));
         Assert.Equal(32, (int)Marshal.OffsetOf<AcxInspectionInfo>(nameof(AcxInspectionInfo.WholeArchive)));
         Assert.Equal(40, (int)Marshal.OffsetOf<AcxInspectionInfo>(nameof(AcxInspectionInfo.Reserved)));
+
+        Assert.Equal(0, (int)Marshal.OffsetOf<AcxStatsInfo>(nameof(AcxStatsInfo.StructSize)));
+        Assert.Equal(8, (int)Marshal.OffsetOf<AcxStatsInfo>(nameof(AcxStatsInfo.ElapsedMs)));
+        Assert.Equal(120, (int)Marshal.OffsetOf<AcxStatsInfo>(nameof(AcxStatsInfo.Reserved)));
     }
 
     [Fact]
@@ -60,9 +65,11 @@ public sealed class AcxStructLayoutTests
             Assert.Equal((uint)sizeof(AcxConfig), AcxConfig.Create().StructSize);
             Assert.Equal((uint)sizeof(AcxStatusInfo), AcxStatusInfo.Create().StructSize);
             Assert.Equal((uint)sizeof(AcxEstimateInfo), AcxEstimateInfo.Create().StructSize);
+            Assert.Equal((uint)sizeof(AcxStatsInfo), AcxStatsInfo.Create().StructSize);
             Assert.Equal(1u, AcxConfig.Create().Version);
             Assert.Equal(1u, AcxStatusInfo.Create().Version);
             Assert.Equal(1u, AcxEstimateInfo.Create().Version);
+            Assert.Equal(1u, AcxStatsInfo.Create().Version);
         }
     }
 }
