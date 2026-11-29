@@ -28,11 +28,12 @@ cargo run -p acx-cli -- --version
 
 提交前必须跑 fmt/clippy/受影响测试。跨平台改动注明在哪验证、哪些未验证。
 
-## 3. 分支与提交
+## 3. 分支与提交（W4 起严格模式）
 
-- 分支：`feat/<topic>`、`fix/<topic>`、`docs/<topic>`、`chore/<topic>`。
-- 提交信息：`type(scope): summary`，例如 `feat(zip): add aes verifier probe`。
-- 一个 PR 只做一件事；不混入无关格式化/重构。
+- 从最新 `main` 开短生命周期分支：`feat/<topic>`、`fix/<topic>`、`docs/<topic>`、`chore/<topic>`、`refactor/<topic>`；合并后立即删除。
+- 提交信息：`type(scope): summary`，例如 `feat(zip): add aes verifier probe`；一个提交只做一件事。
+- **一分支一目标、一 PR 一目标**：代码、测试与直接相关文档可以同 PR；其他改动另开分支/PR。
+- W4 起不设长期集成分支；发现独立问题必须新建分支/PR，不混入当前 PR。
 - 不 force-push `main`；不提交生成物、样本、密钥。
 
 ## 4. 代码规范
@@ -58,9 +59,11 @@ cargo run -p acx-cli -- --version
 
 ## 6. PR
 
-- 填写 `.github/pull_request_template.md`。
+- 填写 `.github/pull_request_template.md`，在变更说明中写明本 PR 的**单一目标**。
+- **AI Agent 必须先取得用户明确确认，才能创建 PR 或合并 PR**；功能、修复、CI、纯文档、单文件文字修正都无例外。准备分支、提交和 push 不等于创建 PR。
 - 至少 1 名 reviewer；核心/许可/安全改动需要 architect/release 角色复核。
-- CI 必须绿；未验证项写清楚。
+- CI 必须绿；文档专用 PR 如被 `paths-ignore` 跳过，要在 PR 中明确记录“docs-only，CI skipped by policy”。
+- 未验证项写清楚；PR 中发现独立问题改为后续分支/PR。
 
 ## 7. 多 Agent 协作
 

@@ -331,12 +331,15 @@ W1 已完成签核（[W1-SIGNOFF](W1-SIGNOFF.md)，2026-11-26）；W2 按 [W2 �
 - 新建 label 用 `角色:领域`；复用消息只给变更点，不重贴仓库全文。
 - 完整规则：[`docs/agents/POOL.md`](agents/POOL.md)。
 
-### 7.2 分支与评审
+### 7.2 分支与评审（W4 起严格模式）
 
-- 从 `main` 开分支：`feat/<id>-<slug>`、`fix/...`、`docs/...`、`chore/...`；
+- 从最新 `main` 开短生命周期分支：`feat/<id>-<slug>`、`fix/...`、`docs/...`、`chore/...`、`refactor/...`；合并后立即删除；
+- **一分支一目标、一 PR 一目标**：代码、测试与直接相关文档可同 PR；无关改动另开分支/PR；
+- W4 起不设长期集成分支；W3 的 `windows-gui` 已合并并删除，仅作历史证据；
 - 所有改动走 PR；禁止直接 push `main`、禁止 force-push 共享分支；
+- **AI Agent 每次创建或合并 PR 前必须取得用户明确确认**，纯文档和单文件修订同样适用；
 - 每个 PR 至少 1 个 reviewer；核心/许可/安全改动加 architect/release 角色；
-- PR 描述必须写：改了什么、怎么验证、风险/许可影响、未验证项。
+- PR 描述必须写：单一目标、改了什么、怎么验证、风险/许可影响、未验证项；docs-only 无 CI 时注明 `CI skipped by policy`。
 
 ### 7.3 提交前命令
 
@@ -361,7 +364,7 @@ cargo deny check licenses bans sources
 6. `rust (msrv 1.89)`：最低 Rust 版本；
 7. `cargo-deny`：licenses/bans/sources。
 
-> **状态说明（2026-11-28）**：仓库已转公开，原 6 个 job 的 `main` run `46025110880` 已重跑为 6/6 全绿；`ffi-smoke` 为本分支新增，需随 W3-001 远端验证确认。W3 开发先在 `windows-gui` 分支本地提交，未 push / 开 PR 时不得把本地结果写成远端绿灯。跨平台运行时结论只能写"Windows x64 本地验证 / 其他平台未验证"。
+> **状态说明（2026-11-29）**：W3 已通过 PR #41 run `46228197383` 7/7 签核并合并到 `main`；`windows-gui` 历史集成分支已删除。W4 起按 §7.2 严格模式执行：短生命周期分支、一 PR 一目标、用户逐次确认后才创建/合并 PR。跨平台运行时结论只能写“Windows x64 本地验证 / 其他平台未验证”。
 
 ### 7.5 Definition of Done
 
