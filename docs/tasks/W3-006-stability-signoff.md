@@ -1,6 +1,6 @@
 # W3-006：稳定性、崩溃隔离与 W3 签核 — 阶段目标
 
-- 状态：已验收（2026-11-29，`windows-gui`；本地验证与三方复审 APPROVE，PR #41 CI 7/7 run `46227453651`）
+- 状态：已验收（2026-11-29，`windows-gui`；本地验证与三方复审 APPROVE，PR #41 CI 7/7 run `46227920497`）
 - 分支：`windows-gui`
 - 前置基线：`windows-gui @ 47f6a89`（W3-001…W3-005 已实现并推送）
 - 角色：release-engineer 主责，frontend-engineer 支持，reviewer / architect 评审
@@ -114,7 +114,7 @@ W3-006 不扩展用户功能，而是把 W3-001…W3-005 的成果收敛成可�
 
 | ID | 关联 | 处理 |
 |---|---|---|
-| AUDIT-ENG-02 | windows-gui PR CI 7/7 | **已满足**：PR #41 run `46227453651` 7/7 |
+| AUDIT-ENG-02 | windows-gui PR CI 7/7 | **已满足**：PR #41 run `46227920497` 7/7 |
 | AUDIT-ENG-01 | GNU/MSVC 发布产物口径 | CI 双工具链编译/测试通过；正式发布产物口径留 W4 |
 | AUDIT-ENG-06 | 打包 strip | 不打包；W4 处理 |
 | AUDIT-FFI-03 | 统计 ABI | EXT-003 `acx_stats` 已实现；远端 CI 待新 PR |
