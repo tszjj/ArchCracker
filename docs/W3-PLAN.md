@@ -1,7 +1,7 @@
 # W3 阶段目标划分（计划）
 
 - 状态：计划稿（2026-11-28），从 W2 签核基线 `fe02141` 开始
-- 开发分支：`windows-gui`；**所有 Windows GUI 相关实现与文档只在该分支进行**，W3 签核前不并入 `main`
+- 历史开发分支：`windows-gui`（W3 签核后已合并到 `main` 并删除；W4 起不再使用长期集成分支）
 - 周期建议：3–4 周，按依赖串行推进；每个切片完成后更新本文状态与对应任务文档
 - 前置：W1/W2 已签核（`docs/W1-SIGNOFF.md`、`docs/W2-SIGNOFF.md`）；C ABI v0 仅有 `product/version/status`
 - 平台：Windows 10 22H2 / 11 24H2 x64；Linux/macOS/Android/HarmonyOS 不在 W3 实现
