@@ -222,7 +222,11 @@ public sealed class W3_004NativeAttackTests
                 ((ICommand)vm.StartCommand).Execute(null);
                 Assert.Equal(AcxRunStateKind.Running, WaitForRunning(vm, wizard.Dispatcher, wizard.Probe));
                 AssertLiveStats(vm, wizard.Dispatcher);
+                var stopStarted = Stopwatch.StartNew();
                 ((ICommand)vm.StopCommand).Execute(null);
+                stopStarted.Stop();
+                Assert.True(stopStarted.Elapsed <= TimeSpan.FromMilliseconds(200),
+                    $"native stop request took {stopStarted.ElapsedMilliseconds} ms");
                 Assert.Equal(JobOutcomeKind.Stopped, WaitForOutcome(vm, wizard.Dispatcher, wizard.Probe));
                 Assert.True(File.Exists(vm.CheckpointPath), "stop must save the checkpoint");
 
@@ -235,6 +239,39 @@ public sealed class W3_004NativeAttackTests
                 ((ICommand)vm.StartCommand).Execute(null);
                 Assert.Equal(JobOutcomeKind.Found, WaitForOutcome(vm, wizard.Dispatcher, wizard.Probe));
                 Assert.Equal("okay", vm.PasswordText);
+            }
+            finally { wizard.Dispose(); }
+        }
+        finally { Cleanup(root); }
+    }
+
+    [Fact]
+    public void LargeEntryStreamingMaintainsUiProgress()
+    {
+        var root = CreateTempDirectory();
+        try
+        {
+            var large = new string('A', 2 * 1024 * 1024);
+            var path = Path.Combine(root, "large.zip");
+            ZipCryptoFixture.Write(path, Password, "large.txt", large);
+            var dictionary = Write(root, "large-dict.txt", "wrong\nok\n");
+            var wizard = CreateWizard();
+            try
+            {
+                var vm = wizard.ViewModel;
+                vm.ArchivePath = path;
+                vm.DictionaryPath = dictionary;
+                ((ICommand)vm.InspectArchiveCommand).Execute(null);
+                ((ICommand)vm.EstimateCommand).Execute(null);
+                var started = Stopwatch.StartNew();
+                ((ICommand)vm.StartCommand).Execute(null);
+                var outcome = WaitForOutcome(vm, wizard.Dispatcher, wizard.Probe);
+                started.Stop();
+
+                Assert.Equal(JobOutcomeKind.Found, outcome);
+                Assert.Equal(Password, vm.PasswordText);
+                Assert.True(started.Elapsed < TimeSpan.FromSeconds(60), $"large entry took {started.Elapsed}");
+                Assert.True(vm.Stats is not null && vm.Stats.Total >= 2, "large-entry run must publish statistics");
             }
             finally { wizard.Dispose(); }
         }

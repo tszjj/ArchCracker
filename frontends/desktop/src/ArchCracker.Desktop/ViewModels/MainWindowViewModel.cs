@@ -73,6 +73,8 @@ public sealed class MainWindowViewModel : ObservableObject, IDisposable
     private ErrorCategory _errorCategory = ErrorCategory.None;
     private string _statsText = string.Empty;
     private string _reportText = string.Empty;
+    private double _lastStopLatencyMs;
+    private bool _hasStopLatency;
 
     public MainWindowViewModel(
         IKernelService kernel,
@@ -115,6 +117,7 @@ public sealed class MainWindowViewModel : ObservableObject, IDisposable
         CopyPasswordCommand = new AsyncRelayCommand(CopyPasswordAsync, () => _passwordBytes is not null);
         OpenFolderCommand = new RelayCommand(OpenFolder, () => !string.IsNullOrWhiteSpace(_archivePath));
         ExportReportCommand = new AsyncRelayCommand(ExportReportAsync, () => _report is not null && IsResultStage);
+        ExportDiagnosticsCommand = new AsyncRelayCommand(ExportDiagnosticsAsync);
         ResetCommand = new RelayCommand(Reset);
         RefreshCommand = new RelayCommand(Refresh);
         ToggleThemeCommand = new RelayCommand(ToggleTheme);
@@ -136,6 +139,7 @@ public sealed class MainWindowViewModel : ObservableObject, IDisposable
     public ICommand CopyPasswordCommand { get; }
     public ICommand OpenFolderCommand { get; }
     public ICommand ExportReportCommand { get; }
+    public ICommand ExportDiagnosticsCommand { get; }
     public ICommand ResetCommand { get; }
     public ICommand RefreshCommand { get; }
     public ICommand ToggleThemeCommand { get; }
@@ -157,6 +161,13 @@ public sealed class MainWindowViewModel : ObservableObject, IDisposable
     public bool HasError => !string.IsNullOrWhiteSpace(_probe.Error);
     public string IntegrityText => $"{_localization["kernel.library"]}: {_probe.Integrity}";
     public string SidecarText => $"{_localization["view.sidecar"]}: {(_sidecar.Enabled ? "on" : "off")} (P2)";
+    public bool SidecarEnabled => _sidecar.Enabled;
+    public string SidecarNoticeText => _localization["view.sidecar_notice"];
+    public double LastStopLatencyMs => _lastStopLatencyMs;
+    public bool HasStopLatency => _hasStopLatency;
+    public string StopLatencyText => _hasStopLatency
+        ? string.Format(_localization["view.stop_latency"], _lastStopLatencyMs.ToString("F1"))
+        : string.Empty;
 
     public int StageIndex
     {
@@ -413,6 +424,7 @@ public sealed class MainWindowViewModel : ObservableObject, IDisposable
     public string OpenFolderLabel => _localization["view.open_folder"];
     public string ResetLabel => _localization["view.reset"];
     public string ExportReportLabel => _localization["view.export_report"];
+    public string ExportDiagnosticsLabel => _localization["view.export_diagnostics"];
     public string StatisticsLabel => _localization["view.statistics"];
     public string ReportLabel => _localization["view.report"];
     public string VerificationNote => _localization["view.verification_note"];
@@ -572,6 +584,8 @@ public sealed class MainWindowViewModel : ObservableObject, IDisposable
             _report = null;
             _statsText = string.Empty;
             _reportText = string.Empty;
+            _lastStopLatencyMs = 0;
+            _hasStopLatency = false;
             _lastStatus = AcxStatusKind.Ok;
             _errorCategory = ErrorCategory.None;
             Log.Clear();
@@ -622,11 +636,17 @@ public sealed class MainWindowViewModel : ObservableObject, IDisposable
     private void Stop()
     {
         if (!CanStop || _handle is null) return;
+        var started = System.Diagnostics.Stopwatch.StartNew();
         try
         {
             _kernel.Stop(_handle);
+            started.Stop();
+            _lastStopLatencyMs = started.Elapsed.TotalMilliseconds;
+            _hasStopLatency = true;
             _runState = AcxRunStateKind.Stopped;
-            Log.Add($"[ui] {_localization["log.stopped"]}");
+            Log.Add($"[ui] {_localization["log.stopped"]} ({_lastStopLatencyMs:F1} ms)");
+            RaisePropertyChanged(nameof(StopLatencyText));
+            RaisePropertyChanged(nameof(HasStopLatency));
             RefreshCommands();
             RaisePropertyChanged(nameof(RunStateText));
         }
@@ -680,6 +700,8 @@ public sealed class MainWindowViewModel : ObservableObject, IDisposable
         _report = null;
         _statsText = string.Empty;
         _reportText = string.Empty;
+        _lastStopLatencyMs = 0;
+        _hasStopLatency = false;
         _lastStatus = AcxStatusKind.Ok;
         _errorCategory = ErrorCategory.None;
         StageIndex = 0;
@@ -924,6 +946,7 @@ public sealed class MainWindowViewModel : ObservableObject, IDisposable
         ((AsyncRelayCommand)CopyPasswordCommand).RaiseCanExecuteChanged();
         ((RelayCommand)OpenFolderCommand).RaiseCanExecuteChanged();
         ((AsyncRelayCommand)ExportReportCommand).RaiseCanExecuteChanged();
+        ((AsyncRelayCommand)ExportDiagnosticsCommand).RaiseCanExecuteChanged();
         ((RelayCommand)RefreshCommand).RaiseCanExecuteChanged();
     }
 
@@ -975,6 +998,44 @@ public sealed class MainWindowViewModel : ObservableObject, IDisposable
         RaisePropertyChanged(nameof(Report));
         RaisePropertyChanged(nameof(ReportText));
         RaisePropertyChanged(nameof(ErrorCategoryText));
+    }
+
+    private DiagnosticSnapshot BuildDiagnostic()
+    {
+        var format = _inspection?.Info.Format.ToString() ?? "unknown";
+        var trailing = Log.TakeLast(20).ToArray();
+        return new DiagnosticSnapshot(
+            _probe.Product,
+            _probe.Version,
+            _probe.AbiVersion,
+            _probe.Integrity.ToString(),
+            _sidecar.Enabled,
+            _lastStatus,
+            _errorCategory,
+            format,
+            _attackMode.ToString(),
+            _stats?.Tried ?? _progress?.Tried ?? 0,
+            _stats?.Total ?? _progress?.Total ?? 0,
+            string.IsNullOrWhiteSpace(_checkpointPath)
+                ? _localization["view.checkpoint_absent"]
+                : File.Exists(_checkpointPath) ? "present" : "absent",
+            trailing);
+    }
+
+    private async Task ExportDiagnosticsAsync()
+    {
+        try
+        {
+            var path = await _filePicker.SaveDiagnosticsAsync("archcracker-diagnostics.txt");
+            if (string.IsNullOrWhiteSpace(path)) return;
+            var text = DiagnosticFormatter.Format(BuildDiagnostic(), _passwordBytes);
+            await File.WriteAllTextAsync(path, LogRedactor.Redact(text, _passwordBytes));
+            Log.Add(_localization["log.diagnostics_exported"]);
+        }
+        catch (Exception ex)
+        {
+            Log.Add($"{_localization["log.diagnostics_failed"]} {LogRedactor.Redact(ex.Message, _passwordBytes)}");
+        }
     }
 
     private async Task ExportReportAsync()
@@ -1031,7 +1092,8 @@ public sealed class MainWindowViewModel : ObservableObject, IDisposable
                      nameof(TitleText), nameof(SubtitleText), nameof(ProductLabel), nameof(VersionLabel),
                      nameof(AbiLibraryLabel), nameof(ProductText), nameof(VersionText),
                      nameof(AbiText), nameof(LibraryPathText), nameof(KernelStatusText), nameof(ErrorText),
-                     nameof(HasError), nameof(IntegrityText), nameof(SidecarText), nameof(StageIndex),
+                     nameof(HasError), nameof(IntegrityText), nameof(SidecarText), nameof(SidecarEnabled),
+                     nameof(SidecarNoticeText), nameof(StopLatencyText), nameof(HasStopLatency), nameof(StageIndex),
                      nameof(ArchivePath), nameof(DictionaryPath), nameof(CheckpointPath), nameof(Threads),
                      nameof(MaxThreads), nameof(ThreadOptions), nameof(AttackMode), nameof(AttackModeIndex), nameof(AttackModeOptions),
                      nameof(MasksText), nameof(Charset), nameof(MinLen), nameof(MaxLen),
@@ -1056,7 +1118,7 @@ public sealed class MainWindowViewModel : ObservableObject, IDisposable
                      nameof(ResumeLabel), nameof(AdvancedLabel), nameof(EstimateLabel), nameof(EstimateAckLabel),
                      nameof(BrowseLabel), nameof(InspectLabel), nameof(StartLabel), nameof(PauseLabel),
                      nameof(RunResumeLabel), nameof(StopLabel), nameof(CopyPasswordLabel),
-                     nameof(OpenFolderLabel), nameof(ExportReportLabel), nameof(StatisticsLabel), nameof(ReportLabel),
+                     nameof(OpenFolderLabel), nameof(ExportReportLabel), nameof(ExportDiagnosticsLabel), nameof(StatisticsLabel), nameof(ReportLabel),
                      nameof(VerificationNote), nameof(ResetLabel), nameof(RefreshLabel), nameof(ThemeLabel),
                      nameof(LanguageLabel), nameof(LogLabel),
                  })

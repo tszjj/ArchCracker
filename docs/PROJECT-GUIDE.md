@@ -30,8 +30,8 @@ ArchCracker 是一个**只做授权恢复**的压缩包密码恢复工具：
 | C ABI | `acx.h` ABI v1：句柄/攻击/回调/状态/估算/`path|fd|uri` + 附加 `acx_inspect`、`acx_stats` | W3-001 已实现并复审；`acx_inspect`/`acx_stats` 为 EXT-001/EXT-003 additive 扩展，Windows `path` 可用，fd/uri 预留 |
 | GUI / 前端 | W3-002 骨架与 W3-003 Setup/Run/Result 已落地 | ZIP+字典垂直切片、暂停/停止、命中复制；Android/HarmonyOS 工程尚未创建 |
 | Full 随包 | 策略已定（ADR-0004），**尚未落地** | 无 `third_party/manifest.json`、无二进制、无安装包 |
-| 测试 | core 169、CLI 含 W2-008 差分 5、FFI 9 单元 + 5 E2E、Avalonia shell 77 | 本机 Windows GNU + WinRAR 6.24 + 7-Zip 26.04 oracle；C/C++/C# smoke、真实 wizard↔CLI 差分全绿 |
-| CI | 6 个 Rust/license job + `ffi-smoke`（C99/C++17/.NET 10/acx-cli/examples） | `.github/workflows/ci.yml`；main run `46025110880` 6/6 全绿；windows-gui PR #40 合并 run `46178149170` 7/7；W3-005 新代码在本地 windows-gui，待远端 CI |
+| 测试 | core 169、CLI 含 W2-008 差分 5、FFI 9 单元 + 5 E2E、Avalonia shell 87 | 本机 Windows GNU + WinRAR 6.24 + 7-Zip 26.04 oracle；C/C++/C# smoke、真实 wizard↔CLI 差分全绿 |
+| CI | 6 个 Rust/license job + `ffi-smoke`（C99/C++17/.NET 10/acx-cli/examples） | `.github/workflows/ci.yml`；main run `46025110880` 6/6 全绿；windows-gui PR #40 合并 run `46178149170` 7/7；W3-005/006 新代码已本地验证，待新 PR 远端 CI |
 | 平台 | Windows x64 为唯一排期平台 | Linux/macOS 只保证编译/测试；RAR 运行时未验证；移动端 Deferred |
 
 > 最近一次全绿：`main` CI 6/6（run `46025110880`，仓库转公开后重跑，2026-11-28；W1 签核基线见 [W1-SIGNOFF](W1-SIGNOFF.md)，W2 签核见 [W2-SIGNOFF](W2-SIGNOFF.md)）。本地 fmt/clippy/test、MSRV 1.89 全通过。
@@ -166,13 +166,13 @@ ArchCracker 是一个**只做授权恢复**的压缩包密码恢复工具：
 | [W2-008 语料/差分/基准](tasks/W2-008-corpus-differential-benchmark.md) | 语料生成脚本、oracle 差分、W2-007 判据证据、1M 基准、Windows 全栈验证 | 本地验证完成（2026-11-28）；证据见 [W2-008 基准](benchmarks/W2-008.md)；CI 待恢复 |
 | [W2 阶段准出规划](W2-EXIT-PLAN.md) | 准出门 G1–G7、阶段 P0–P5、证据映射、两级结论、签核模板 | 规划稿（2026-11-28），正式签核待 CI 恢复 |
 | [开发进度归档（2026-11-28）](DEV-ARCHIVE-2026-11-28.md) | W1→W2-007 冻结快照、本地开发约定、Windows 全栈验证清单 | 本地分支 `docs/local-dev-w2-008`，未推送远端 |
-| [W3 阶段目标划分](W3-PLAN.md) | W3-001…W3-006 切片、准出标准、角色与 W4 边界 | 计划稿（2026-11-28）；W3-001 已完成；分支 `windows-gui` |
+| [W3 阶段目标划分](W3-PLAN.md) | W3-001…W3-006 切片、准出标准、角色与 W4 边界 | W3-001…W3-005 已实现；W3-006 本地实现完成待远端 CI；分支 `windows-gui` |
 | [W3-001 C ABI v1](tasks/W3-001-cabi-v1.md) | `acx.h` v1、FFI 薄层、回调/状态/错误、C/C# smoke | 本地验证完成（2026-11-28） |
 | [W3-002 Avalonia 工程与 NativeBridge](tasks/W3-002-avalonia-shell.md) | .NET 10/Avalonia 12、MVVM、NativeBridge、主题/i18n、16 个 shell 测试 | 本地与 CI 验证完成（2026-11-28） |
 | [W3-003 Setup/Run/Result](tasks/W3-003-setup-run-result.md) | ZIP 字典垂直切片、运行控制、审计 P2 影响分析 | 已验收（2026-11-28），35 tests + PR #40 CI 7/7（run `46141238867`）；连续运行 bug 已修复 |
 | [W3-004 攻击模式扩展](tasks/W3-004-attack-modes-recovery.md) | 四种攻击模式、估算门禁、encoding/strict、checkpoint/resume、审计 P2 影响分析 | 已验收（2026-11-29），61 tests + PR #40 CI 7/7（run `46178149170`） |
 | [W3-005 报告体验](tasks/W3-005-report-experience.md) | 统计 ABI、Run/Result 报告、错误分类、日志脱敏、键盘/高 DPI/无障碍 | 本地实现完成（2026-11-29），77 个桌面测试全绿，复审 APPROVE，待远端 CI |
-| [W3-006 稳定与签核](tasks/W3-006-stability-signoff.md) | sidecar 配置预留、诊断脱敏、性能/UI 冒烟、CI 与签核 | 设计目标定稿（2026-11-29），未实现 |
+| [W3-006 稳定与签核](tasks/W3-006-stability-signoff.md) | sidecar 配置预留、诊断脱敏、性能/UI 冒烟、CI 与签核 | 本地实现完成（2026-11-29），87 个桌面测试全绿，待复审与远端 CI |
 | [W3 阶段签核](W3-SIGNOFF.md) | W3-PLAN §4 八条准出标准、证据、未验证项与 GO/NO-GO | 草案（2026-11-29）：当前 NO-GO / PENDING，待 W3-006 与远端 CI |
 | [CL-W3-001](CL-W3-001.md) | W3-001 变更说明、影响范围、风险与回滚方案 | 已创建，随评审修复更新 |
 | [C ABI v1 兼容扩展登记](ABI-EXTENSIONS.md) | v1 冻结边界、`acx_inspect` / `ACX_ERR_CHECKPOINT` / `acx_stats` 扩展登记、V2 规划条件 | 登记稿（2026-11-29）；`ACX_ABI_VERSION=1`，V2 待多平台完成后规划 |
@@ -412,7 +412,7 @@ roadmap 的复选框保留阶段级口径，切片级完成情况看 §5.2。
    RAR 运行时与 GUI 未验证。
 4. **RAR4 退出码语义**：RAR4 的缺密码/错误密码/部分损坏都可能返回 3；当前 3 按 Miss
    （RAR5 的 3 仍按 External），损坏归档还没有独立状态，W2 继续完善。
-5. **前端边界**：`frontends/desktop` 仅有 W3-002 骨架（探测、句柄生命周期、主题/i18n），没有完整 Setup/Run/Result；不得按“完整 GUI”排期。
+5. **前端边界**：`frontends/desktop` 已具备 W3-002…W3-006 的 Setup/Run/Result、攻击模式、统计报告与诊断边界；仍属 Windows x64 开发外壳，不得按 W4 安装包或跨前端完整产品排期。
 6. **语料脚本**：生成脚本与文档在 `tests/corpus/`，归档/字典只在 `tests/corpus/out/` 本地生成且不入库。
 7. **旧工具样本**：`解密1/2/3` 只做静态分析，禁止执行；已被 `.gitignore` 排除。
 8. **7z 无认证器**：错误密码与损坏 payload 在 CRC 之前不可完全区分；完整 CRC 失败按 Miss，损坏归档可能表现为 `NOT FOUND`，没有独立“损坏”状态。头加密损坏也可能被当作头加密进入字典流程。

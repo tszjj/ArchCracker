@@ -27,6 +27,7 @@
   "view.toggle_theme": "Toggle theme",
   "view.toggle_language": "中文",
   "view.sidecar": "Sidecar (reserved)",
+  "view.sidecar_notice": "Reserved for a future crash-isolated process. W3 always loads acx.dll in-process; this setting starts no child process.",
   "view.log": "Log",
   "view.no_log": "No log entries",
   "view.ready": "Ready",
@@ -71,6 +72,8 @@
   "view.statistics": "Statistics",
   "view.report": "Report",
   "view.export_report": "Export report",
+  "view.export_diagnostics": "Export diagnostics",
+  "view.stop_latency": "Stop latency: {0} ms",
   "view.verification_note": "Full archive verification only; no automatic extraction. RAR verification uses UnRAR t.",
   "result.found": "Password found",
   "result.not_found": "Password not found",
@@ -103,5 +106,7 @@
   "log.copy_failed": "Clipboard unavailable; password was not copied",
   "log.report_exported": "Report exported",
   "log.report_failed": "Report export failed:",
+  "log.diagnostics_exported": "Diagnostics exported",
+  "log.diagnostics_failed": "Diagnostics export failed:",
   "error.native_load": "acx.dll could not be loaded. Build core/crates/acx-ffi and place acx.dll beside the application."
 }

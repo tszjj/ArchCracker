@@ -27,6 +27,7 @@ internal sealed class FakeKernelService : IKernelService
     public bool ThrowOnPause { get; set; }
     public bool ThrowOnResume { get; set; }
     public bool ThrowOnStop { get; set; }
+    public int StopDelayMs { get; set; }
     public bool ThrowOnGetStats { get; set; }
     public AcxEstimateInfo EstimateResult { get; set; } = CreateEstimate();
     public StatsSnapshot StatsResult { get; set; } = new(
@@ -108,6 +109,8 @@ internal sealed class FakeKernelService : IKernelService
     public AcxStatusKind Stop(AcxJobHandle handle)
     {
         StopCalls++;
+        if (StopDelayMs > 0) Thread.Sleep(StopDelayMs);
+        if (ThrowOnStop) throw new InvalidOperationException("stop failed");
         Status = Status with { State = AcxRunStateKind.Stopped };
         return AcxStatusKind.Ok;
     }
@@ -139,7 +142,9 @@ internal sealed class FakeFilePickerService : IFilePickerService
 
     public string? CheckpointResult { get; set; }
     public string? ReportResult { get; set; }
+    public string? DiagnosticsResult { get; set; }
     public string? SavedReportPath { get; private set; }
+    public string? SavedDiagnosticsPath { get; private set; }
 
     public Task<string?> PickCheckpointAsync() => Task.FromResult(CheckpointResult);
 
@@ -147,6 +152,12 @@ internal sealed class FakeFilePickerService : IFilePickerService
     {
         SavedReportPath = ReportResult;
         return Task.FromResult(ReportResult);
+    }
+
+    public Task<string?> SaveDiagnosticsAsync(string suggestedName)
+    {
+        SavedDiagnosticsPath = DiagnosticsResult;
+        return Task.FromResult(DiagnosticsResult);
     }
 }
 

@@ -27,6 +27,7 @@
   "view.toggle_theme": "切换主题",
   "view.toggle_language": "English",
   "view.sidecar": "Sidecar（预留）",
+  "view.sidecar_notice": "为后续崩溃隔离进程预留。W3 始终在进程内加载 acx.dll，此设置不会启动子进程。",
   "view.log": "日志",
   "view.no_log": "暂无日志",
   "view.ready": "就绪",
@@ -71,6 +72,8 @@
   "view.statistics": "统计",
   "view.report": "报告",
   "view.export_report": "导出报告",
+  "view.export_diagnostics": "导出诊断信息",
+  "view.stop_latency": "停止延迟：{0} ms",
   "view.verification_note": "只做完整归档复核，不提供自动解压；RAR 使用 UnRAR t 复核。",
   "result.found": "已找到密码",
   "result.not_found": "未找到密码",
@@ -103,5 +106,7 @@
   "log.copy_failed": "剪贴板不可用，密码未复制",
   "log.report_exported": "报告已导出",
   "log.report_failed": "报告导出失败：",
+  "log.diagnostics_exported": "诊断信息已导出",
+  "log.diagnostics_failed": "诊断信息导出失败：",
   "error.native_load": "无法加载 acx.dll。请构建 core/crates/acx-ffi 并将 acx.dll 放到程序目录。"
 }

@@ -1,6 +1,6 @@
 # W3-006：稳定性、崩溃隔离与 W3 签核 — 阶段目标
 
-- 状态：设计目标定稿（2026-11-29），尚未实现
+- 状态：实现完成（2026-11-29，`windows-gui`；本地验证通过，待复审与远端 CI）
 - 分支：`windows-gui`
 - 前置基线：`windows-gui @ 47f6a89`（W3-001…W3-005 已实现并推送）
 - 角色：release-engineer 主责，frontend-engineer 支持，reviewer / architect 评审
@@ -140,6 +140,25 @@ W3-006 不扩展用户功能，而是把 W3-001…W3-005 的成果收敛成可�
 7. reviewer / architect / release 均为 APPROVE；
 8. `docs/W3-SIGNOFF.md` 逐条给出结论，列出未验证项并给出 GO/NO-GO。
 
+## 6.1 实现记录
+
+- M1：sidecar 配置继续由 `ACX_DESKTOP_SIDECAR` 加载，UI 改为只读 CheckBox + 明确说明；没有任何子进程启动路径；
+- M2：新增 `DiagnosticSnapshot` / `DiagnosticFormatter` 与“导出诊断信息”，只输出版本、ABI、状态码、错误分类、归档格式、攻击模式、checkpoint 状态、脱敏日志尾部；
+- M3：新增停止延迟观测、原生停止 ≤200 ms 断言、2 MiB 流式条目命中冒烟；复用 ~10 Hz 节流、连续运行与无障碍测试；
+- M4：本地 Rust fmt / clippy / test / MSRV / cargo-deny / release、C99/C++17 header smoke、C# P/Invoke smoke、GUI build 全绿；
+- M5：桌面测试 **87 passed / 0 failed / 0 skipped**。
+
+### 6.2 稳定性记录
+
+| 项 | 证据 |
+|---|---|
+| 取消延迟 | fake 25 ms 停止测试记录 UI 观测；原生 stop→resume→hit 测试中显式断言请求 ≤200 ms |
+| 进度刷新 | `CallbackThrottleTests` 覆盖首帧、100 ms 节流、终态快照 |
+| 连续运行 | W3-003/004 的 Found/Stopped 后回 Setup 再启动测试 |
+| 大归档 | 2 MiB ZipCrypto 条目流式命中测试，验证统计快照与 <60 s 完成 |
+| 隐私 | `W3_006StabilityTests` 断言诊断导出不含密码原文、hex、base64 |
+| 高 DPI / 主题 / 语言 | Avalonia 高 DPI 属性与 zh/en、深浅色切换沿用现有实现；人工双 Windows 版本冒烟仍列为未验证 |
+
 ## 7. 回滚方案
 
 - 未推送：`git reset --hard <W3-005 commit>`；
@@ -151,10 +170,10 @@ W3-006 不扩展用户功能，而是把 W3-001…W3-005 的成果收敛成可�
 ## 8. 交接格式
 
 ```text
-STATUS: designed（阶段目标定稿，未实现）
+STATUS: implemented（本地验证通过，待三方复审与远端 CI）
 BRANCH: windows-gui
 ROLE: release-engineer + frontend-engineer + reviewer + architect
-NEXT: M1 sidecar 配置 → M2 诊断脱敏 → M3 性能/UI 冒烟 → M4 本地门禁 → M5 PR CI → M6 三方评审 → M7 W3-SIGNOFF
+NEXT: PR CI → 三方评审 → W3-SIGNOFF GO/NO-GO → 合并 main
 RISKS: 远端 CI 需新 PR；高 DPI/长任务需人工证据；sidecar 真进程明确不在 W3 范围
 GATE: W3 准出只按 W3-PLAN §4 + W3-SIGNOFF，不按本阶段局部任务清单
 ```

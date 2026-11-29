@@ -147,7 +147,10 @@
                                 <TextBlock Text="{Binding ProductText}" />
                                 <TextBlock Text="{Binding VersionText}" />
                                 <TextBlock Text="{Binding IntegrityText}" />
-                                <TextBlock Text="{Binding SidecarText}" />
+                                <CheckBox Content="{Binding SidecarText}" IsChecked="{Binding SidecarEnabled, Mode=OneWay}"
+                                          IsEnabled="False" AutomationProperties.Name="Sidecar mode is reserved" />
+                                <TextBlock Text="{Binding SidecarNoticeText}" TextWrapping="Wrap" Opacity="0.7" />
+                                <TextBlock Text="{Binding StopLatencyText}" IsVisible="{Binding HasStopLatency}" />
                                 <TextBlock Text="{Binding LibraryPathText}" Opacity="0.7" TextTrimming="CharacterEllipsis" />
                             </StackPanel>
                         </Border>
@@ -203,7 +206,8 @@
                         <Button Content="{Binding CopyPasswordLabel}" Command="{Binding CopyPasswordCommand}" Margin="0,0,8,8" TabIndex="20" AutomationProperties.Name="Copy recovered password" />
                         <Button Content="{Binding OpenFolderLabel}" Command="{Binding OpenFolderCommand}" Margin="0,0,8,8" TabIndex="21" AutomationProperties.Name="Open archive folder" />
                         <Button Content="{Binding ExportReportLabel}" Command="{Binding ExportReportCommand}" Margin="0,0,8,8" TabIndex="22" AutomationProperties.Name="Export report" />
-                        <Button Content="{Binding ResetLabel}" Command="{Binding ResetCommand}" Margin="0,0,8,8" TabIndex="23" AutomationProperties.Name="Start over" />
+                        <Button Content="{Binding ExportDiagnosticsLabel}" Command="{Binding ExportDiagnosticsCommand}" Margin="0,0,8,8" TabIndex="23" AutomationProperties.Name="Export diagnostics" />
+                        <Button Content="{Binding ResetLabel}" Command="{Binding ResetCommand}" Margin="0,0,8,8" TabIndex="24" AutomationProperties.Name="Start over" />
                     </WrapPanel>
                     <Expander Header="{Binding ReportLabel}" IsExpanded="True">
                         <ScrollViewer MaxHeight="240" VerticalScrollBarVisibility="Auto">
