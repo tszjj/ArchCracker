@@ -28,6 +28,9 @@ internal static partial class Native
     [LibraryImport(Library, EntryPoint = "acx_status")]
     internal static partial int Status(IntPtr handle, ref AcxStatusInfo info);
 
+    [LibraryImport(Library, EntryPoint = "acx_stats")]
+    internal static partial int Stats(IntPtr handle, ref AcxStatsInfo info);
+
     [LibraryImport(Library, EntryPoint = "acx_estimate")]
     internal static partial int Estimate(in AcxAttackSpec spec, ref AcxEstimateInfo info);
 
@@ -233,7 +236,14 @@ internal static class Program
                 Thread.Sleep(25);
             }
 
+            var stats = AcxStatsInfo.Create();
+            var statsStatus = Native.Stats(handle, ref stats);
             Native.Destroy(handle);
+            if (statsStatus != 0)
+            {
+                Console.Error.WriteLine($"acx_stats failed for {model}: {statsStatus}");
+                return false;
+            }
             GC.KeepAlive(keptProgress);
             GC.KeepAlive(keptHit);
             GC.KeepAlive(keptLog);
@@ -244,7 +254,9 @@ internal static class Program
                 && state.Logs >= 1
                 && state.Finished == 1
                 && info.State == 4
-                && info.LastStatus == 0;
+                && info.LastStatus == 0
+                && stats.FastRejected == stats.ZipVerifier + stats.SevenZFirstBlock + stats.Rar5CheckValue
+                && stats.EncodingAttempts == stats.FastRejected + stats.FullAttempted;
         }
         finally
         {
@@ -345,6 +357,7 @@ internal static class Program
             Expect(sizeof(AcxStatusInfo) == 88, "AcxStatusInfo");
             Expect(sizeof(AcxEstimateInfo) == 112, "AcxEstimateInfo");
             Expect(sizeof(AcxInspectionInfo) == 72, "AcxInspectionInfo");
+            Expect(sizeof(AcxStatsInfo) == 184, "AcxStatsInfo");
         }
     }
 

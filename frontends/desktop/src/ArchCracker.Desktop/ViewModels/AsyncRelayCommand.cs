@@ -8,6 +8,7 @@ namespace ArchCracker.Desktop.ViewModels;
 public sealed class AsyncRelayCommand : ICommand
 {
     private readonly Func<Task> _execute;
+    private readonly List<Task> _pending = new();
     private readonly Func<bool>? _canExecute;
     private bool _running;
 
@@ -28,7 +29,10 @@ public sealed class AsyncRelayCommand : ICommand
         RaiseCanExecuteChanged();
         try
         {
-            await _execute();
+            var task = _execute();
+            lock (_pending) _pending.Add(task);
+            try { await task; }
+            finally { lock (_pending) _pending.Remove(task); }
         }
         finally
         {
@@ -38,4 +42,11 @@ public sealed class AsyncRelayCommand : ICommand
     }
 
     public void RaiseCanExecuteChanged() => CanExecuteChanged?.Invoke(this, EventArgs.Empty);
+
+    public Task WaitForIdleAsync()
+    {
+        Task[] pending;
+        lock (_pending) pending = _pending.ToArray();
+        return Task.WhenAll(pending);
+    }
 }

@@ -320,6 +320,7 @@ internal sealed class TestFixture : IDisposable
         public FakeKernelService Kernel { get; } = new();
         public NativeCallbackRouter Router { get; }
         public FakeShellService Shell { get; } = new();
+        public FakeFilePickerService FilePicker { get; } = new();
 
         public MainWindowViewModel CreateViewModel() => new(
             Kernel,
@@ -327,7 +328,7 @@ internal sealed class TestFixture : IDisposable
             new FakeThemeService(),
             Router,
             new FakeCallbackProvider(),
-            new FakeFilePickerService(),
+            FilePicker,
             Shell);
 
         public void Dispose()

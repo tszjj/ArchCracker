@@ -10,4 +10,8 @@ public interface IFilePickerService
     Task<string?> PickDictionaryAsync();
 
     Task<string?> PickCheckpointAsync();
+
+    Task<string?> SaveReportAsync(string suggestedName);
+
+    Task<string?> SaveDiagnosticsAsync(string suggestedName);
 }

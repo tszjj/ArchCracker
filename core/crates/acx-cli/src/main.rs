@@ -546,7 +546,7 @@ fn exit_for_report(report: &JobReport, report_stats: bool) -> ExitCode {
         eprintln!("acx: {warning}");
     }
     if report_stats {
-        print_stats(&report.stats);
+        print_stats(report);
     }
     match report.status {
         JobStatus::Found => {
@@ -571,7 +571,10 @@ fn exit_for_report(report: &JobReport, report_stats: bool) -> ExitCode {
             );
             ExitCode::from(EXIT_STOPPED)
         }
-        JobStatus::Cancelled => ExitCode::from(EXIT_STOPPED),
+        JobStatus::Cancelled => {
+            println!("CANCELLED");
+            ExitCode::from(EXIT_STOPPED)
+        }
         JobStatus::Failed => {
             if let Some(error) = &report.error {
                 eprintln!("acx: {error}");
@@ -584,9 +587,10 @@ fn exit_for_report(report: &JobReport, report_stats: bool) -> ExitCode {
     }
 }
 
-fn format_stats(stats: &acx_core::job::JobStats) -> String {
+fn format_stats(stats: &acx_core::job::JobStats, elapsed_ms: u64) -> String {
     format!(
-        "encoding attempts={} (candidates={}, skipped variants={}), fast rejects={} [zip_verifier={}, sevenz_first_block={}, rar5_check_value={}], full attempted={}, external attempts={}, external confirms={}",
+        "elapsed_ms={}, encoding attempts={} (candidates={}, skipped variants={}), fast rejects={} [zip_verifier={}, sevenz_first_block={}, rar5_check_value={}], full attempted={}, external attempts={}, external confirms={}",
+        elapsed_ms,
         stats.encoding.attempts,
         stats.encoding.candidates,
         stats.encoding.variants_skipped,
@@ -600,8 +604,14 @@ fn format_stats(stats: &acx_core::job::JobStats) -> String {
     )
 }
 
-fn print_stats(stats: &acx_core::job::JobStats) {
-    println!("Stats: {}", format_stats(stats));
+fn print_stats(report: &JobReport) {
+    println!(
+        "Stats: {}",
+        format_stats(
+            &report.stats,
+            u64::try_from(report.elapsed.as_millis()).unwrap_or(u64::MAX)
+        )
+    );
 }
 
 fn exit_for_error(error: &acx_core::error::AcxError) -> u8 {
@@ -750,7 +760,14 @@ fn run_batch_command(args: BatchArgs) -> ExitCode {
             eprintln!("[{}] {warning}", task.id);
         }
         if task.report_stats {
-            println!("[{}] Stats: {}", task.id, format_stats(&task.report.stats));
+            println!(
+                "[{}] Stats: {}",
+                task.id,
+                format_stats(
+                    &task.report.stats,
+                    u64::try_from(task.report.elapsed.as_millis()).unwrap_or(u64::MAX)
+                )
+            );
         }
     }
     println!(
@@ -769,19 +786,27 @@ fn run_batch_command(args: BatchArgs) -> ExitCode {
             .count()
     );
 
-    if report.stopped
+    ExitCode::from(batch_exit_code(&report))
+}
+
+fn batch_exit_code(report: &batch::BatchReport) -> u8 {
+    if report.any_failed() {
+        EXIT_ARCHIVE
+    } else if report.stopped
         || report
             .tasks
             .iter()
             .any(|task| task.report.status == JobStatus::Stopped)
+        || report
+            .tasks
+            .iter()
+            .any(|task| task.report.status == JobStatus::Cancelled)
     {
-        ExitCode::from(EXIT_STOPPED)
-    } else if report.any_failed() {
-        ExitCode::from(EXIT_ARCHIVE)
+        EXIT_STOPPED
     } else if report.any_found() {
-        ExitCode::SUCCESS
+        0
     } else {
-        ExitCode::from(EXIT_NOT_FOUND)
+        EXIT_NOT_FOUND
     }
 }
 
@@ -961,4 +986,46 @@ fn install_batch_stop_handler(control: Arc<BatchControl>) -> Result<(), String> 
 #[cfg(not(windows))]
 fn install_batch_stop_handler(_control: Arc<BatchControl>) -> Result<(), String> {
     Ok(())
+}
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+    use acx_core::batch::{BatchReport, BatchTaskReport};
+    use std::path::PathBuf;
+
+    #[test]
+    fn cancelled_only_batch_returns_stopped_exit_code() {
+        let report = BatchReport {
+            tasks: vec![BatchTaskReport {
+                id: "cancelled".to_string(),
+                report: JobReport::cancelled(PathBuf::from("x.acx-checkpoint")),
+                report_stats: false,
+            }],
+            stopped: false,
+            fail_fast_triggered: false,
+        };
+        assert_eq!(batch_exit_code(&report), EXIT_STOPPED);
+    }
+
+    #[test]
+    fn stats_format_includes_elapsed_and_core_counters() {
+        let stats = acx_core::job::JobStats {
+            fast_rejected: 2,
+            full_attempted: 3,
+            encoding: acx_core::encoding::EncodingStats {
+                attempts: 5,
+                ..Default::default()
+            },
+            by_filter: acx_core::archive::FilterCounts {
+                zip_verifier: 2,
+                ..Default::default()
+            },
+            ..Default::default()
+        };
+        let text = format_stats(&stats, 1234);
+        assert!(text.starts_with("elapsed_ms=1234, encoding attempts=5"));
+        assert!(text.contains("fast rejects=2 [zip_verifier=2"));
+        assert!(text.contains("full attempted=3"));
+    }
 }

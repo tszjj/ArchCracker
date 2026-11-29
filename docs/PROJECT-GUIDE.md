@@ -1,6 +1,6 @@
 # ArchCracker 项目全景与开发指引
 
-> 最后更新：2026-11-28 · 阶段：**W1/W2 已签核；W3 Windows GUI 开发中（分支 `windows-gui`，W3-001 C ABI v1 与 W3-002 Avalonia 骨架已完成并复审）**
+> 最后更新：2026-11-29 · 阶段：**W1/W2 已签核；W3 Windows GUI 已签核 GO（有条件），PR #41 CI 7/7；W4 待启动**
 >
 > 本文是项目结构、文档地图和开发进度的**单一入口**。它不替代架构/许可/任务文档；
 > 具体设计、验收证据和决策以链接文档为准。每次完成一个切片或调整排期时，先更新本文的状态。
@@ -23,15 +23,15 @@ ArchCracker 是一个**只做授权恢复**的压缩包密码恢复工具：
 
 | 维度 | 状态 | 证据 / 说明 |
 |---|---|---|
-| 当前阶段 | **W3 开发中** | W1 2026-11-26、W2 2026-11-28 已签核；W2-001 GPU Deferred；`windows-gui` 分支已完成 W3-001 C ABI v1、W3-002 Avalonia 骨架与 W3-003 Setup/Run/Result 垂直切片（待复审） |
+| 当前阶段 | **W3 已签核 GO（有条件）** | W1/W2 已签核；W2-001 GPU Deferred；PR #41 run `46227920497` 7/7；W3-001…W3-006 已完成并验收，未验证项见 `docs/W3-SIGNOFF.md`；W4 待启动 |
 | 已完成切片 | W1-001…W1-010；W2-002…W2-008（W2-001 Deferred） | W1 PR #10–#15；W2 PR #23/#26/#28/#30/#33/#36、W2-008 PR #38/#39 已合入 `main` |
 | 内核能力 | ZIP、7z、RAR（外部）、RAR5 check 快筛、分卷、SFX、流式字典、掩码/暴力/混合候选源、规则链、空间估算、批量任务编排、编码变体/严格模式、多线程调度、运行控制/检查点 | W1-009 RAR5 快筛 completed（reviewer APPROVE + 法务复核附条件通过）；W1-006/007、W2-002/003/003a/004 reviewer APPROVE；W1-008 三格式 1M×1GB 实测 |
 | CLI | 单任务：字典/掩码/暴力/混合；批量：`acx batch <manifest>` | `--encoding-variants`/`--strict`/`--rar-no-fast-reject`/`--report-stats`；退出码 0/1/2/3/4；`--estimate` 输出时间 + 空间 + 变体倍数；批量退出码停止 4 > 失败 3 > 校验 2 > 有命中 0 > 全未命中 1 |
-| C ABI | `acx.h` ABI v1：句柄/攻击/回调/状态/估算/`path|fd|uri` + 附加 `acx_inspect` | W3-001 已实现并复审；`acx_inspect` 为 W3-003 前置修复，Windows `path` 可用，fd/uri 预留 |
+| C ABI | `acx.h` ABI v1：句柄/攻击/回调/状态/估算/`path|fd|uri` + 附加 `acx_inspect`、`acx_stats` | W3-001 已实现并复审；`acx_inspect`/`acx_stats` 为 EXT-001/EXT-003 additive 扩展，Windows `path` 可用，fd/uri 预留 |
 | GUI / 前端 | W3-002 骨架与 W3-003 Setup/Run/Result 已落地 | ZIP+字典垂直切片、暂停/停止、命中复制；Android/HarmonyOS 工程尚未创建 |
 | Full 随包 | 策略已定（ADR-0004），**尚未落地** | 无 `third_party/manifest.json`、无二进制、无安装包 |
-| 测试 | core 168、CLI 含 W2-008 差分 5、FFI 8 单元 + 5 E2E、Avalonia shell 61 | 本机 Windows GNU + WinRAR 6.24 + 7-Zip 26.04 oracle；C/C++/C# smoke、真实 wizard↔CLI 差分全绿 |
-| CI | 6 个 Rust/license job + `ffi-smoke`（C99/C++17/.NET 10/acx-cli/examples） | `.github/workflows/ci.yml`；main run `46025110880` 6/6 全绿；windows-gui PR #40 基线 run `46141238867` 7/7，W3-004 新代码待远端重跑 |
+| 测试 | core 169、CLI 含 W2-008 差分 5、FFI 9 单元 + 5 E2E、Avalonia shell 87 | 本机 Windows GNU + WinRAR 6.24 + 7-Zip 26.04 oracle；C/C++/C# smoke、真实 wizard↔CLI 差分全绿 |
+| CI | 6 个 Rust/license job + `ffi-smoke`（C99/C++17/.NET 10/acx-cli/examples） | `.github/workflows/ci.yml`；main run `46025110880` 6/6 全绿；windows-gui PR #40 run `46178149170` 7/7；PR #41 run `46227920497` 7/7（W3-005/006） |
 | 平台 | Windows x64 为唯一排期平台 | Linux/macOS 只保证编译/测试；RAR 运行时未验证；移动端 Deferred |
 
 > 最近一次全绿：`main` CI 6/6（run `46025110880`，仓库转公开后重跑，2026-11-28；W1 签核基线见 [W1-SIGNOFF](W1-SIGNOFF.md)，W2 签核见 [W2-SIGNOFF](W2-SIGNOFF.md)）。本地 fmt/clippy/test、MSRV 1.89 全通过。
@@ -166,12 +166,16 @@ ArchCracker 是一个**只做授权恢复**的压缩包密码恢复工具：
 | [W2-008 语料/差分/基准](tasks/W2-008-corpus-differential-benchmark.md) | 语料生成脚本、oracle 差分、W2-007 判据证据、1M 基准、Windows 全栈验证 | 本地验证完成（2026-11-28）；证据见 [W2-008 基准](benchmarks/W2-008.md)；CI 待恢复 |
 | [W2 阶段准出规划](W2-EXIT-PLAN.md) | 准出门 G1–G7、阶段 P0–P5、证据映射、两级结论、签核模板 | 规划稿（2026-11-28），正式签核待 CI 恢复 |
 | [开发进度归档（2026-11-28）](DEV-ARCHIVE-2026-11-28.md) | W1→W2-007 冻结快照、本地开发约定、Windows 全栈验证清单 | 本地分支 `docs/local-dev-w2-008`，未推送远端 |
-| [W3 阶段目标划分](W3-PLAN.md) | W3-001…W3-006 切片、准出标准、角色与 W4 边界 | 计划稿（2026-11-28）；W3-001 已完成；分支 `windows-gui` |
+| [W3 阶段目标划分](W3-PLAN.md) | W3-001…W3-006 切片、准出标准、角色与 W4 边界 | W3-001…W3-006 已验收，W3 GO（有条件）；PR #41 CI 7/7；分支 `windows-gui` |
 | [W3-001 C ABI v1](tasks/W3-001-cabi-v1.md) | `acx.h` v1、FFI 薄层、回调/状态/错误、C/C# smoke | 本地验证完成（2026-11-28） |
 | [W3-002 Avalonia 工程与 NativeBridge](tasks/W3-002-avalonia-shell.md) | .NET 10/Avalonia 12、MVVM、NativeBridge、主题/i18n、16 个 shell 测试 | 本地与 CI 验证完成（2026-11-28） |
 | [W3-003 Setup/Run/Result](tasks/W3-003-setup-run-result.md) | ZIP 字典垂直切片、运行控制、审计 P2 影响分析 | 已验收（2026-11-28），35 tests + PR #40 CI 7/7（run `46141238867`）；连续运行 bug 已修复 |
 | [W3-004 攻击模式扩展](tasks/W3-004-attack-modes-recovery.md) | 四种攻击模式、估算门禁、encoding/strict、checkpoint/resume、审计 P2 影响分析 | 已验收（2026-11-29），61 tests + PR #40 CI 7/7（run `46178149170`） |
+| [W3-005 报告体验](tasks/W3-005-report-experience.md) | 统计 ABI、Run/Result 报告、错误分类、日志脱敏、键盘/高 DPI/无障碍 | 已验收（2026-11-29），PR #41 CI 7/7 |
+| [W3-006 稳定与签核](tasks/W3-006-stability-signoff.md) | sidecar 配置预留、诊断脱敏、性能/UI 冒烟、CI 与签核 | 已验收（2026-11-29），87 tests + PR #41 CI 7/7 |
+| [W3 阶段签核](W3-SIGNOFF.md) | W3-PLAN §4 八条准出标准、证据、未验证项与 GO/NO-GO | GO（有条件签核，2026-11-29）；PR #41 run `46227920497` 7/7 |
 | [CL-W3-001](CL-W3-001.md) | W3-001 变更说明、影响范围、风险与回滚方案 | 已创建，随评审修复更新 |
+| [C ABI v1 兼容扩展登记](ABI-EXTENSIONS.md) | v1 冻结边界、`acx_inspect` / `ACX_ERR_CHECKPOINT` / `acx_stats` 扩展登记、V2 规划条件 | 登记稿（2026-11-29）；`ACX_ABI_VERSION=1`，V2 待多平台完成后规划 |
 | [W3 Windows GUI 设计大纲](tasks/W3-windows-gui-outline.md) | Avalonia 12 架构、模块、C ABI v1、交互规范、优先级 | 设计大纲（2026-11-28）；分支 `windows-gui` |
 | [W2-001 hashcat GPU spike](tasks/W2-001-hashcat-spike.md) | ZIP AES/RAR5 提 hash + 外部 hashcat + CPU 回退 | **Deferred（W2 不启动）** |
 | [docs/benchmarks/w1-zipcrypto.md](benchmarks/w1-zipcrypto.md) | ZIP 字典吞吐非正式基线 | 已记录 |
@@ -191,7 +195,7 @@ ArchCracker 是一个**只做授权恢复**的压缩包密码恢复工具：
 | **W0 Bootstrap** | **基本完成** | 仓库、Apache-2.0、CI、用户级工具链脚本、Rust workspace、ADR 0001–0004、最小 C ABI | 语料生成器/校验清单/差分向量（`tests/README` 仍为 P1 计划） |
 | **W1 核心 CLI** | **✅ 已签核** | ZIP/7z/RAR/分卷/SFX/流式/断点/暂停停止/RAR5 快筛 | 已知限制见 [W1-SIGNOFF](W1-SIGNOFF.md)（不阻塞 W2）：RAR5 非 ASCII 回退、7z 停止尾延迟、`-hp` 第三方语料、物理核数默认值 |
 | **W2 引擎/攻击** | **✅ 已签核（2026-11-28）** | W2-002 掩码、W2-003 暴力、W2-003a 空间估算、W2-004 混合/规则、W2-005 批量、W2-006 编码/严格模式、W2-007 CPU 快筛、W2-008 语料/差分/基准；CI 6/6 | 未验证项见 [W2-SIGNOFF](W2-SIGNOFF.md)；**W2-001 GPU 已 Deferred**；见 [W2-PLAN](W2-PLAN.md) |
-| **W3 桌面 GUI** | **开发中** | W3-001 C ABI v1、W3-002 Avalonia 骨架、W3-003 Setup/Run/Result 垂直切片均已完成（待复审） | W3-004 攻击模式扩展、W3-005 报告/统计；不自动解压 |
+| **W3 桌面 GUI** | **✅ 已签核 GO（有条件，2026-11-29）** | W3-001…W3-006：C ABI v1、Avalonia 骨架、Setup/Run/Result、四模式、统计报告、诊断/稳定性；PR #41 CI 7/7 | 未验证项见 [W3-SIGNOFF](W3-SIGNOFF.md)；W4 安装包/签名/随包引擎；不自动解压 |
 | **W4 全栈交付** | 未开始 | ADR-0004 策略 | 单一 Full 安装包、UnRAR/hashcat 随包、签名、崩溃转储、zh/en |
 | **W5 Windows Beta** | 未开始 | — | 性能/模糊/兼容性/AV/文档 |
 | **D1–D3 其他平台** | **Deferred** | 接口保留 | Linux/macOS/Android/HarmonyOS 前端与打包 |
@@ -408,7 +412,7 @@ roadmap 的复选框保留阶段级口径，切片级完成情况看 §5.2。
    RAR 运行时与 GUI 未验证。
 4. **RAR4 退出码语义**：RAR4 的缺密码/错误密码/部分损坏都可能返回 3；当前 3 按 Miss
    （RAR5 的 3 仍按 External），损坏归档还没有独立状态，W2 继续完善。
-5. **前端边界**：`frontends/desktop` 仅有 W3-002 骨架（探测、句柄生命周期、主题/i18n），没有完整 Setup/Run/Result；不得按“完整 GUI”排期。
+5. **前端边界**：`frontends/desktop` 已具备 W3-002…W3-006 的 Setup/Run/Result、攻击模式、统计报告与诊断边界；仍属 Windows x64 开发外壳，不得按 W4 安装包或跨前端完整产品排期。
 6. **语料脚本**：生成脚本与文档在 `tests/corpus/`，归档/字典只在 `tests/corpus/out/` 本地生成且不入库。
 7. **旧工具样本**：`解密1/2/3` 只做静态分析，禁止执行；已被 `.gitignore` 排除。
 8. **7z 无认证器**：错误密码与损坏 payload 在 CRC 之前不可完全区分；完整 CRC 失败按 Miss，损坏归档可能表现为 `NOT FOUND`，没有独立“损坏”状态。头加密损坏也可能被当作头加密进入字典流程。

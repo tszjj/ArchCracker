@@ -81,7 +81,7 @@ public sealed class W3_003NativeDictionaryTests
     {
         var vm = wizard.ViewModel;
         var outcome = WaitForOutcome(vm, dispatcher, probe);
-        Assert.Equal(JobOutcomeKind.Found, outcome);
+        Assert.True(outcome == JobOutcomeKind.Found, $"result={vm.ResultText} report={vm.Report} log={string.Join(" | ", vm.Log)}");
         Assert.Equal(Password, vm.PasswordText);
         Assert.Equal(2, vm.StageIndex);
     }
@@ -92,7 +92,14 @@ public sealed class W3_003NativeDictionaryTests
         CallbackProbe probe)
     {
         Assert.True(probe.Finished.Wait(TimeSpan.FromSeconds(20)), "GUI attack timed out");
+        var deadline = DateTime.UtcNow.AddSeconds(10);
+        while (vm.Report is null && DateTime.UtcNow < deadline)
+        {
+            dispatcher.Drain();
+            Thread.Sleep(20);
+        }
         dispatcher.Drain();
+        Assert.True(vm.Report is not null, $"report was not assembled; result={vm.ResultText}");
         return vm.Outcome;
     }
 
@@ -111,7 +118,10 @@ public sealed class W3_003NativeDictionaryTests
 
     private static WizardHarness CreateWizard()
     {
-        var kernel = new KernelService();
+        var library = FindRepoFile("core", "target", "debug", "acx.dll");
+        Assert.True(library is not null, "build core/target/debug/acx.dll before native tests");
+        AcxNative.Configure(library);
+        var kernel = new KernelService(library);
         var dispatcher = new QueuedUiDispatcher();
         var router = new NativeCallbackRouter(dispatcher);
         var probe = new CallbackProbe(router);

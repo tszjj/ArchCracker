@@ -122,6 +122,34 @@ public unsafe struct AcxStatusInfo
 }
 
 [StructLayout(LayoutKind.Sequential)]
+public unsafe struct AcxStatsInfo
+{
+    public uint StructSize;
+    public uint Version;
+    public ulong ElapsedMs;
+    public ulong Tried;
+    public ulong CompletedThrough;
+    public ulong Total;
+    public ulong EncodingAttempts;
+    public ulong EncodingCandidates;
+    public ulong EncodingVariantsSkipped;
+    public ulong FastRejected;
+    public ulong ZipVerifier;
+    public ulong SevenZFirstBlock;
+    public ulong Rar5CheckValue;
+    public ulong FullAttempted;
+    public ulong ExternalAttempts;
+    public ulong ExternalConfirmed;
+    public fixed ulong Reserved[8];
+
+    public static AcxStatsInfo Create() => new()
+    {
+        StructSize = (uint)sizeof(AcxStatsInfo),
+        Version = 1,
+    };
+}
+
+[StructLayout(LayoutKind.Sequential)]
 public unsafe struct AcxInspectionInfo
 {
     public uint StructSize;

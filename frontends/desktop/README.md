@@ -1,6 +1,6 @@
 # Desktop frontend (Avalonia 12 / .NET 10)
 
-Planned for P3. Windows first, then Linux/macOS with the same codebase.
+Windows x64 development shell for W3. Linux/macOS remain build/test targets only; W4 packaging is out of scope.
 
 ## Scope
 
@@ -26,4 +26,4 @@ Planned for P3. Windows first, then Linux/macOS with the same codebase.
 
 ## Status
 
-W3-002 skeleton is implemented on `windows-gui`: Avalonia 12 / .NET 10 app shell, MVVM layers, NativeBridge, ABI probe, safe handle lifecycle, theme/i18n, and 9 in-process tests. See `docs/tasks/W3-002-avalonia-shell.md`. W3-003 will add Setup/Run/Result screens; automatic extraction is out of scope for the project.
+`windows-gui` now contains W3-002…W3-006: Avalonia 12 / .NET 10 MVVM shell, NativeBridge and SafeHandle, theme/i18n, Setup/Run/Result, four attack modes, estimates/checkpoint resume, statistics/text reports, error classification, redacted diagnostics, and 87 desktop tests. RAR uses an external `UnRAR t`; automatic extraction is out of scope. See `docs/W3-SIGNOFF.md` for signoff status.

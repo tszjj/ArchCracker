@@ -56,6 +56,7 @@ public static class AttackSpecFactory
             owner.Spec.Resume = config.Resume ? (byte)1 : (byte)0;
             owner.Spec.Strict = config.Strict ? (byte)1 : (byte)0;
             owner.Spec.RarNoFastReject = config.RarNoFastReject ? (byte)1 : (byte)0;
+            owner.Spec.ReportStats = 1;
             return new NativeAttackSpec(owner);
         }
         catch

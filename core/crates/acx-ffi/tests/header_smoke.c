@@ -22,6 +22,7 @@ ASSERT_SIZE(AcxCallbacks, 80);
 ASSERT_SIZE(AcxStatusInfo, 88);
 ASSERT_SIZE(AcxEstimateInfo, 112);
 ASSERT_SIZE(AcxInspectionInfo, 72);
+ASSERT_SIZE(AcxStatsInfo, 184);
 
 static void noop_progress(void* user, uint64_t tried, uint64_t total,
                           double rate, uint64_t eta_sec) {
@@ -48,6 +49,7 @@ int acx_header_smoke(void) {
     AcxStatusInfo status;
     AcxEstimateInfo estimate;
     AcxInspectionInfo inspection;
+    AcxStatsInfo stats;
     AcxHandle* handle = 0;
     int rc;
 
@@ -102,6 +104,8 @@ int acx_header_smoke(void) {
     estimate.version = 1;
     inspection.struct_size = (uint32_t)sizeof(inspection);
     inspection.version = 1;
+    stats.struct_size = (uint32_t)sizeof(stats);
+    stats.version = 1;
 
     /* Exercise pointer types without linking the native library. */
     (void)&spec;
@@ -109,13 +113,16 @@ int acx_header_smoke(void) {
     (void)&status;
     (void)&estimate;
     (void)&inspection;
+    (void)&stats;
     (void)&acx_inspect;
+    (void)&acx_stats;
 
     rc = acx_abi_version() == ACX_ABI_VERSION ? 0 : 1;
     if (rc != 0) return rc;
     if (acx_create(&config, &handle) != ACX_OK) return 2;
     if (handle) {
         rc = acx_status(handle, &status);
+        if (rc == ACX_OK) rc = acx_stats(handle, &stats);
         acx_destroy(handle);
         if (rc != ACX_OK) return rc;
     }

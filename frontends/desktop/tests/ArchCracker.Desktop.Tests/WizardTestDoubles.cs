@@ -27,7 +27,11 @@ internal sealed class FakeKernelService : IKernelService
     public bool ThrowOnPause { get; set; }
     public bool ThrowOnResume { get; set; }
     public bool ThrowOnStop { get; set; }
+    public int StopDelayMs { get; set; }
+    public bool ThrowOnGetStats { get; set; }
     public AcxEstimateInfo EstimateResult { get; set; } = CreateEstimate();
+    public StatsSnapshot StatsResult { get; set; } = new(
+        1200, 8, 8, 10, 8, 8, 0, 2, 2, 0, 0, 6, 0, 0);
     public AcxAttackSpec LastSpec { get; private set; }
     public AcxAttackSpec LastEstimateSpec { get; private set; }
 
@@ -42,6 +46,7 @@ internal sealed class FakeKernelService : IKernelService
     }
 
     public string LibraryPath => "fake-acx.dll";
+    public bool StatsAvailable { get; set; } = true;
 
     public KernelProbeResult Probe() => new(
         true, "ArchCracker", "test", 1, LibraryPath, AcxStatusKind.Ok, string.Empty,
@@ -54,6 +59,28 @@ internal sealed class FakeKernelService : IKernelService
     public void DestroyHandle(AcxJobHandle handle) => handle.Dispose();
 
     public JobStatusSnapshot GetStatus(AcxJobHandle handle) => Status;
+
+    public AcxStatsInfo GetStats(AcxJobHandle handle)
+    {
+        if (ThrowOnGetStats) throw new InvalidOperationException("stats unavailable");
+        var stats = StatsResult;
+        var info = AcxStatsInfo.Create();
+        info.ElapsedMs = stats.ElapsedMs;
+        info.Tried = stats.Tried;
+        info.CompletedThrough = stats.CompletedThrough;
+        info.Total = stats.Total;
+        info.EncodingAttempts = stats.EncodingAttempts;
+        info.EncodingCandidates = stats.EncodingCandidates;
+        info.EncodingVariantsSkipped = stats.EncodingVariantsSkipped;
+        info.FastRejected = stats.FastRejected;
+        info.ZipVerifier = stats.ZipVerifier;
+        info.SevenZFirstBlock = stats.SevenZFirstBlock;
+        info.Rar5CheckValue = stats.Rar5CheckValue;
+        info.FullAttempted = stats.FullAttempted;
+        info.ExternalAttempts = stats.ExternalAttempts;
+        info.ExternalConfirmed = stats.ExternalConfirmed;
+        return info;
+    }
 
     public AcxStatusKind Start(AcxJobHandle handle, in AcxAttackSpec spec, in AcxCallbacks callbacks)
     {
@@ -82,6 +109,8 @@ internal sealed class FakeKernelService : IKernelService
     public AcxStatusKind Stop(AcxJobHandle handle)
     {
         StopCalls++;
+        if (StopDelayMs > 0) Thread.Sleep(StopDelayMs);
+        if (ThrowOnStop) throw new InvalidOperationException("stop failed");
         Status = Status with { State = AcxRunStateKind.Stopped };
         return AcxStatusKind.Ok;
     }
@@ -112,8 +141,24 @@ internal sealed class FakeFilePickerService : IFilePickerService
     public Task<string?> PickDictionaryAsync() => Task.FromResult(DictionaryResult);
 
     public string? CheckpointResult { get; set; }
+    public string? ReportResult { get; set; }
+    public string? DiagnosticsResult { get; set; }
+    public string? SavedReportPath { get; private set; }
+    public string? SavedDiagnosticsPath { get; private set; }
 
     public Task<string?> PickCheckpointAsync() => Task.FromResult(CheckpointResult);
+
+    public Task<string?> SaveReportAsync(string suggestedName)
+    {
+        SavedReportPath = ReportResult;
+        return Task.FromResult(ReportResult);
+    }
+
+    public Task<string?> SaveDiagnosticsAsync(string suggestedName)
+    {
+        SavedDiagnosticsPath = DiagnosticsResult;
+        return Task.FromResult(DiagnosticsResult);
+    }
 }
 
 internal sealed class FakeShellService : IShellService

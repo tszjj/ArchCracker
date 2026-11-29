@@ -19,6 +19,40 @@ public sealed class AvaloniaFilePickerService : IFilePickerService
     public async Task<string?> PickCheckpointAsync() =>
         await PickAsync("Select checkpoint", new[] { "*.acx-checkpoint", "*" });
 
+    public async Task<string?> SaveReportAsync(string suggestedName)
+    {
+        var window = (Application.Current?.ApplicationLifetime as IClassicDesktopStyleApplicationLifetime)?
+            .MainWindow;
+        if (window?.StorageProvider is not { CanSave: true } storage) return null;
+
+        var type = new FilePickerFileType("Text report") { Patterns = new[] { "*.txt" } };
+        var file = await storage.SaveFilePickerAsync(new FilePickerSaveOptions
+        {
+            Title = "Save report",
+            SuggestedFileName = suggestedName,
+            DefaultExtension = "txt",
+            FileTypeChoices = new[] { type },
+        });
+        return file?.TryGetLocalPath();
+    }
+
+    public async Task<string?> SaveDiagnosticsAsync(string suggestedName)
+    {
+        var window = (Application.Current?.ApplicationLifetime as IClassicDesktopStyleApplicationLifetime)?
+            .MainWindow;
+        if (window?.StorageProvider is not { CanSave: true } storage) return null;
+
+        var type = new FilePickerFileType("Diagnostic text") { Patterns = new[] { "*.txt" } };
+        var file = await storage.SaveFilePickerAsync(new FilePickerSaveOptions
+        {
+            Title = "Save diagnostics",
+            SuggestedFileName = suggestedName,
+            DefaultExtension = "txt",
+            FileTypeChoices = new[] { type },
+        });
+        return file?.TryGetLocalPath();
+    }
+
     private static async Task<string?> PickAsync(string title, string[] patterns)
     {
         var window = (Application.Current?.ApplicationLifetime as IClassicDesktopStyleApplicationLifetime)?

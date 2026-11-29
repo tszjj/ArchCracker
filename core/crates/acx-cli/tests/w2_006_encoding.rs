@@ -255,7 +255,7 @@ fn zip_report_stats_counts_variants() {
     let stdout = String::from_utf8_lossy(&output.stdout);
     assert_eq!(output.status.code(), Some(0), "stdout: {stdout}");
     assert!(
-        stdout.contains("Stats: encoding attempts=2"),
+        stdout.contains("Stats: elapsed_ms=") && stdout.contains("encoding attempts=2"),
         "stdout: {stdout}"
     );
     // W2-007: ZIP now reports its verifier rejects and full attempts instead
@@ -449,7 +449,8 @@ report_stats = true
         "stdout: {stdout}"
     );
     assert!(
-        stdout.contains("[b] Stats: encoding attempts=0 (candidates=0"),
+        stdout.contains("[b] Stats: elapsed_ms=")
+            && stdout.contains("encoding attempts=0 (candidates=0"),
         "stdout: {stdout}"
     );
     assert!(!stdout.contains("tried 1/1"), "stdout: {stdout}");

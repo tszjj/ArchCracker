@@ -43,8 +43,8 @@ public static partial class AcxNative
         {
             foreach (var relative in new[]
                      {
-                         Path.Combine("core", "target", "release", "acx.dll"),
                          Path.Combine("core", "target", "debug", "acx.dll"),
+                         Path.Combine("core", "target", "release", "acx.dll"),
                      })
             {
                 var candidate = Path.Combine(directory.FullName, relative);
@@ -60,6 +60,19 @@ public static partial class AcxNative
     public static void Configure(string? libraryPath = null)
     {
         _libraryPath = ResolveLibraryPath(libraryPath);
+    }
+
+    public static bool HasStatsExport()
+    {
+        try
+        {
+            var handle = NativeLibrary.Load(ResolveLibraryPath());
+            return NativeLibrary.TryGetExport(handle, "acx_stats", out _);
+        }
+        catch
+        {
+            return false;
+        }
     }
 
     public static AcxLibraryIntegrity VerifyLibrary(string path)
@@ -118,6 +131,9 @@ public static partial class AcxNative
 
     [LibraryImport(Library, EntryPoint = "acx_status")]
     public static partial int Status(AcxJobHandle handle, ref AcxStatusInfo info);
+
+    [LibraryImport(Library, EntryPoint = "acx_stats")]
+    public static partial int Stats(IntPtr handle, ref AcxStatsInfo info);
 
     [LibraryImport(Library, EntryPoint = "acx_estimate")]
     public static partial int Estimate(in AcxAttackSpec spec, ref AcxEstimateInfo info);
