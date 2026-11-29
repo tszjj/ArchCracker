@@ -171,7 +171,9 @@ ArchCracker 是一个**只做授权恢复**的压缩包密码恢复工具：
 | [W3-002 Avalonia 工程与 NativeBridge](tasks/W3-002-avalonia-shell.md) | .NET 10/Avalonia 12、MVVM、NativeBridge、主题/i18n、16 个 shell 测试 | 本地与 CI 验证完成（2026-11-28） |
 | [W3-003 Setup/Run/Result](tasks/W3-003-setup-run-result.md) | ZIP 字典垂直切片、运行控制、审计 P2 影响分析 | 已验收（2026-11-28），35 tests + PR #40 CI 7/7（run `46141238867`）；连续运行 bug 已修复 |
 | [W3-004 攻击模式扩展](tasks/W3-004-attack-modes-recovery.md) | 四种攻击模式、估算门禁、encoding/strict、checkpoint/resume、审计 P2 影响分析 | 已验收（2026-11-29），61 tests + PR #40 CI 7/7（run `46178149170`） |
-| [W3-005 报告体验](tasks/W3-005-report-experience.md) | 统计 ABI、Run/Result 报告、错误分类、日志脱敏、键盘/高 DPI/无障碍 | 本地实现完成（2026-11-29），77 个桌面测试全绿，待复审 |
+| [W3-005 报告体验](tasks/W3-005-report-experience.md) | 统计 ABI、Run/Result 报告、错误分类、日志脱敏、键盘/高 DPI/无障碍 | 本地实现完成（2026-11-29），77 个桌面测试全绿，复审 APPROVE，待远端 CI |
+| [W3-006 稳定与签核](tasks/W3-006-stability-signoff.md) | sidecar 配置预留、诊断脱敏、性能/UI 冒烟、CI 与签核 | 设计目标定稿（2026-11-29），未实现 |
+| [W3 阶段签核](W3-SIGNOFF.md) | W3-PLAN §4 八条准出标准、证据、未验证项与 GO/NO-GO | 草案（2026-11-29）：当前 NO-GO / PENDING，待 W3-006 与远端 CI |
 | [CL-W3-001](CL-W3-001.md) | W3-001 变更说明、影响范围、风险与回滚方案 | 已创建，随评审修复更新 |
 | [C ABI v1 兼容扩展登记](ABI-EXTENSIONS.md) | v1 冻结边界、`acx_inspect` / `ACX_ERR_CHECKPOINT` / `acx_stats` 扩展登记、V2 规划条件 | 登记稿（2026-11-29）；`ACX_ABI_VERSION=1`，V2 待多平台完成后规划 |
 | [W3 Windows GUI 设计大纲](tasks/W3-windows-gui-outline.md) | Avalonia 12 架构、模块、C ABI v1、交互规范、优先级 | 设计大纲（2026-11-28）；分支 `windows-gui` |

@@ -1,6 +1,6 @@
 # W3-005：报告、统计与交互体验 — 设计目标
 
-- 状态：实现完成（2026-11-29，`windows-gui`；本地验证通过，待复审）
+- 状态：实现完成（2026-11-29，`windows-gui`；本地验证与 reviewer/architect/release 复审 APPROVE，待远端 CI）
 - 分支：`windows-gui`
 - 前置基线：`windows-gui @ 3fdf330`（PR #40 合并后的 W3-001…W3-004 成果）
 - 角色：frontend-engineer 主责，core-engineer 支持统计 ABI，qa-engineer 负责差分与平台冒烟，reviewer/architect/release 评审
