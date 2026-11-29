@@ -4,7 +4,7 @@
 - 角色：release-engineer
 - 分支：`chore/w4-code-signing`
 - 单一目标：建立签名、验证和误报处理流程
-- 依据：`docs/adr/0004-bundled-engines.md` §10、`docs/roadmap.md` W4 签名目标；正式准出标准待独立分支的 `docs/W4-PLAN.md` 合并后适用
+- 依据：`docs/adr/0004-bundled-engines.md` §10、`docs/W4-PLAN.md`
 
 ## 设计目标
 

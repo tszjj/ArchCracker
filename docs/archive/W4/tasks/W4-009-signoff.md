@@ -4,22 +4,22 @@
 - 角色：reviewer + architect + release-engineer
 - 分支：`docs/w4-signoff`
 - 单一目标：按唯一准出标准形成 W4 GO/NO-GO 结论
-- 依据：`docs/roadmap.md` W4 退出标准、`docs/W3-SIGNOFF.md` 继承项；正式 G1–G8 编号待独立分支的 `docs/W4-PLAN.md` 合并后适用
+- 依据：`docs/W4-PLAN.md` §4、`docs/W3-SIGNOFF.md` 继承项
 
 ## 设计目标
 
-汇总 W4-001…W4-008 的证据，按当前 `docs/roadmap.md` W4 退出标准逐条作出事实源结论；待 `docs/W4-PLAN.md` 合并后，正式签核采用其 G1–G8 编号。签核文件只做判断和证据归档，不顺手修功能；任何待修问题都必须另开分支/PR。
+汇总 W4-001…W4-008 的证据，按 `docs/W4-PLAN.md` §4 的 G1–G8 逐条作出事实源结论。签核文件只做判断和证据归档，不顺手修功能；任何待修问题都必须另开分支/PR。
 
 ## 实现目标（参考）
 
-- 新增 `docs/W4-SIGNOFF.md`，包含状态、基线、PR/run id、逐项准出证据、角色意见、未验证项、GO/NO-GO；`W4-PLAN.md` 合并后改用其 G1–G8 编号；
+- 新增 `docs/W4-SIGNOFF.md`，包含状态、基线、PR/run id、G1–G8、角色意见、未验证项、GO/NO-GO；
 - 绑定最终安装包版本、SHA-256、签名状态、manifest 与许可复核证据；
 - 继承 W3/W2 中仍未关闭的项，不得悄悄删除；
 - 明确 W5 与 P2 后续项：性能矩阵、模糊/兼容性矩阵、移动端、ABI V2、sidecar 真进程。
 
 ## 验收标准
 
-- `roadmap.md` W4 退出标准全部有可复核证据；W4-PLAN 合并后 G1–G8 全部有可复核证据；
+- G1–G8 全部有可复核证据；
 - reviewer/architect/release 均给出 APPROVE 或明确阻塞项；
 - 无 P0/P1；
 - 未验证项显式列出；

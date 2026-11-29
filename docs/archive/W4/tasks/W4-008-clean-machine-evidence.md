@@ -4,7 +4,7 @@
 - 角色：qa-engineer + release-engineer
 - 分支：`docs/w4-clean-machine-evidence`
 - 单一目标：形成 W4 可追溯的干净机器验收证据包
-- 依据：`docs/roadmap.md` W4 退出标准、`docs/W3-SIGNOFF.md` §4；正式 G1/G3 编号待独立分支的 `docs/W4-PLAN.md` 合并后适用
+- 依据：`docs/W4-PLAN.md` G1/G3、`docs/W3-SIGNOFF.md` §4
 
 ## 设计目标
 

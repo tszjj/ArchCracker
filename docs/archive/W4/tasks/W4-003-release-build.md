@@ -4,7 +4,7 @@
 - 角色：release-engineer
 - 分支：`chore/w4-release-build`
 - 单一目标：确定发布二进制的构建、strip、符号与 artifact 口径
-- 依据：W3 审计遗留 AUDIT-ENG-01/06、`docs/roadmap.md` W4 发布目标；正式准出标准待独立分支的 `docs/W4-PLAN.md` 合并后适用
+- 依据：W3 审计遗留 AUDIT-ENG-01/06、`docs/W4-PLAN.md`
 
 ## 设计目标
 
