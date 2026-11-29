@@ -4,7 +4,7 @@
 - 分支：`windows-gui`
 - 前置基线：`windows-gui @ 47f6a89`（W3-001…W3-005 已实现并推送）
 - 角色：release-engineer 主责，frontend-engineer 支持，reviewer / architect 评审
-- 依据：`docs/W3-PLAN.md` §3 W3-006、§4 唯一准出标准；`docs/W2-EXIT-PLAN.md` 签核模板；`docs/ABI-EXTENSIONS.md`
+- 依据：`docs/W3-PLAN.md` §3 W3-006、§4 唯一准出标准；`docs/W2-SIGNOFF.md` 与 `docs/W3-SIGNOFF.md` 的签核口径；`docs/ABI-EXTENSIONS.md`
 
 > 本文定义 W3-006 的阶段目标与执行顺序。W3 是否准出只按 `docs/W3-PLAN.md` §4 与最终 `docs/W3-SIGNOFF.md`，不以本阶段的局部任务清单替代。
 

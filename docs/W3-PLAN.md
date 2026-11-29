@@ -124,7 +124,7 @@ W3-001 C ABI v1 ──► W3-002 Avalonia 骨架 ──► W3-003 Setup/Run/Resu
 - Role: release-engineer + frontend-engineer + reviewer + architect
 - Branch: `windows-gui`
 - Scope: sidecar 开关、崩溃诊断、性能/UI 冒烟、CI、W3-SIGNOFF、状态同步
-- Inputs: W3-001…005 全部产物、`docs/W2-EXIT-PLAN.md` 的签核模板
+- Inputs: W3-001…005 全部产物、`docs/W2-SIGNOFF.md` 与 `docs/W3-SIGNOFF.md` 的签核口径
 - Acceptance:
   - 进程内 DLL 为主路径；sidecar 只预留开关与配置，W3 不实现真实进程，P2 再实现；
   - 长任务 UI 不卡，取消请求观察 ≤200 ms，进度刷新 ~10 Hz；连续运行/大归档冒烟有记录；
