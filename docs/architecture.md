@@ -106,7 +106,7 @@ W1-005 的 `ArchiveSource` 把“物理路径”解析为“格式 + 连续分�
 5. 独立 RAR5 check 验证器（W1-009，仅 ASCII 候选；只做 KDF + check，不实现解压/压缩）可与外部引擎配合；check 细节来自公开第三方资料/黑盒差分，非官方 technote 全公开，详见 ADR-0005，发布前需许可复核；
 6. 其他平台（含 Android/HarmonyOS）当前 Deferred；未来同样只走外部引擎或独立许可 add-on。
 
-W1-003 已实现 `engines::external` + `archive::rar`：当前按 `ACX_UNRAR` → PATH → `%ProgramFiles%\WinRAR` 发现引擎；**W4 才加入随包路径优先**。密码走 stdin，超时/退出码统一映射；当前用整包 `unrar t` 验证（不解析本地化列表，也不伪造“最小条目”）。W1-003b 在 `RarFactory` 创建时预检一次并缓存 `ArchiveInfo`，worker 的 `open()` 不再启动 UnRAR；CLI 复用 `archive::preflight` 结果，整个运行只有一次预检。W1-003c 在 WinRAR 6.24 下补验 RAR4 `-ma4`：其预检/错误候选使用 exit 3；预检用 `l -p-` 的 `*` 标记判断文件加密，用 RAR4 主头 `0x0080` 标志判断头加密，其余按损坏报错；候选 3 映射为 Miss。W1-009 在 `RarSession::test_password` 前增加 RAR5 check 快速否决（ASCII-only；不匹配直接 Miss；匹配仍交 `UnRAR t`），RAR4/非 ASCII/无 check 回退外部。
+W1-003 已实现 `engines::external` + `archive::rar`；W4-002 将发现顺序扩展为：manifest 校验通过的随包 UnRAR → `ACX_UNRAR` → WinRAR 安装目录 → `PATH` → 显式用户路径。随包 SHA-256 不符时硬失败，不静默回退；缺失与完整性问题分别使用 `EngineMissing` / `EngineIntegrity`，FFI 映射到 `ACX_ERR_IO`（GUI Engine 分类）。本项目当前没有 hashcat 后端，GPU 路径不存在，CPU 仍为唯一已交付攻击路径。密码走 stdin，超时/退出码统一映射；当前用整包 `unrar t` 验证（不解析本地化列表，也不伪造“最小条目”）。W1-003b 在 `RarFactory` 创建时预检一次并缓存 `ArchiveInfo`，worker 的 `open()` 不再启动 UnRAR；CLI 复用 `archive::preflight` 结果，整个运行只有一次预检。W1-003c 在 WinRAR 6.24 下补验 RAR4 `-ma4`：其预检/错误候选使用 exit 3；预检用 `l -p-` 的 `*` 标记判断文件加密，用 RAR4 主头 `0x0080` 标志判断头加密，其余按损坏报错；候选 3 映射为 Miss。W1-009 在 `RarSession::test_password` 前增加 RAR5 check 快速否决（ASCII-only；不匹配直接 Miss；匹配仍交 `UnRAR t`），RAR4/非 ASCII/无 check 回退外部。
 
 ### 4.4 hashcat GPU 后端（可选，外部进程）
 

@@ -19,6 +19,12 @@ pub enum AcxError {
     #[error("external engine error: {0}")]
     External(String),
 
+    #[error("RAR engine missing: {0}")]
+    EngineMissing(String),
+
+    #[error("bundled engine integrity error: {0}")]
+    EngineIntegrity(String),
+
     #[error("unsupported archive: {0}")]
     Unsupported(String),
 

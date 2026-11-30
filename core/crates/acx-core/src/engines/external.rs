@@ -9,10 +9,7 @@
 //! engines do not call `std::process::Command` directly.
 
 use crate::error::{AcxError, Result};
-use std::env;
 use std::ffi::OsStr;
-#[cfg(windows)]
-use std::ffi::OsString;
 use std::io::{Read, Write};
 use std::path::{Path, PathBuf};
 use std::process::{Command, Stdio};
@@ -218,69 +215,13 @@ where
     })
 }
 
-/// Locate a user-installed UnRAR executable.
+/// Locate an UnRAR executable using the W4-002 canonical order.
 ///
-/// Search order: explicit `ACX_UNRAR`, `PATH`, then the default WinRAR install
-/// directories on Windows. Nothing is downloaded or bundled.
+/// This compatibility wrapper returns only the path. Use
+/// [`crate::engines::discovery::discover_unrar_with`] when source provenance and
+/// bundled-version metadata are needed.
 pub fn find_unrar() -> Result<PathBuf> {
-    if let Some(raw) = env::var_os("ACX_UNRAR") {
-        let path = PathBuf::from(raw);
-        if path.is_file() {
-            return Ok(path);
-        }
-        return Err(AcxError::External(format!(
-            "ACX_UNRAR does not point to a file: {}",
-            path.display()
-        )));
-    }
-
-    for name in ["UnRAR.exe", "unrar.exe", "unrar"] {
-        if let Some(path) = find_on_path(name) {
-            return Ok(path);
-        }
-    }
-
-    #[cfg(windows)]
-    {
-        let mut roots: Vec<OsString> = Vec::new();
-        for variable in ["ProgramFiles", "ProgramFiles(x86)", "ProgramW6432"] {
-            if let Some(root) = env::var_os(variable) {
-                roots.push(root);
-            }
-        }
-        if let Some(local) = env::var_os("LOCALAPPDATA") {
-            roots.push(local);
-        }
-        for root in roots {
-            let root = PathBuf::from(root);
-            let candidates = [
-                root.join("WinRAR").join("UnRAR.exe"),
-                root.join("Programs").join("WinRAR").join("UnRAR.exe"),
-            ];
-            for candidate in candidates {
-                if candidate.is_file() {
-                    return Ok(candidate);
-                }
-            }
-        }
-    }
-
-    Err(AcxError::External(
-        "UnRAR engine not found: install WinRAR/UnRAR, put UnRAR.exe on PATH, or set ACX_UNRAR"
-            .to_string(),
-    ))
-}
-
-/// Search one executable name on `PATH`.
-fn find_on_path(name: &str) -> Option<PathBuf> {
-    let path = env::var_os("PATH")?;
-    for directory in env::split_paths(&path) {
-        let candidate = directory.join(name);
-        if candidate.is_file() {
-            return Some(candidate);
-        }
-    }
-    None
+    Ok(super::discovery::discover_unrar_with(&super::discovery::host_env())?.path)
 }
 
 /// Encode a UTF-8 candidate for a console-oriented external engine.

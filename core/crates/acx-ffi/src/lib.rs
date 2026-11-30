@@ -113,6 +113,7 @@ fn status_for_error(error: &AcxError) -> i32 {
         | AcxError::Zip(_)
         | AcxError::SevenZ(_)
         | AcxError::External(_) => ACX_ERR_ARCHIVE,
+        AcxError::EngineMissing(_) | AcxError::EngineIntegrity(_) => ACX_ERR_IO,
         AcxError::Attack(_) | AcxError::Dictionary(_) | AcxError::Batch(_) => ACX_ERR_INVALID_ARG,
         AcxError::Checkpoint(_) => ACX_ERR_CHECKPOINT,
         AcxError::Internal(_) => ACX_ERR_INTERNAL,
@@ -1435,6 +1436,19 @@ mod tests {
         unsafe { CStr::from_ptr(ptr) }
             .to_string_lossy()
             .into_owned()
+    }
+
+    #[test]
+    fn engine_errors_map_to_io_status_for_gui_engine_category() {
+        use acx_core::error::AcxError;
+        assert_eq!(
+            status_for_error(&AcxError::EngineMissing("missing".to_string())),
+            ACX_ERR_IO
+        );
+        assert_eq!(
+            status_for_error(&AcxError::EngineIntegrity("hash".to_string())),
+            ACX_ERR_IO
+        );
     }
 
     #[test]
