@@ -63,7 +63,7 @@ ArchCracker 0.0.1+local-w4-003-final
 
 ## 验收标准
 
-- MSVC/GNU 两套 release 构建通过现有 7 个 CI job；—— **PASS**：PR #53 run `46438253109` 7/7
+- MSVC/GNU 两套 release 构建通过现有 7 个 CI job；—— **PASS**：PR #53 run `46439343517` 7/7
 - artifact 清单与实际文件逐项一致；—— **PASS**
 - 发布二进制带可定位版本信息；—— **PASS**
 - 安装包可用文件与非发布文件边界清晰；—— **PASS**
@@ -82,7 +82,7 @@ restored tree -> PASS
 strip 后 CLI --version：ArchCracker 0.0.1+local-w4-003-final
 ```
 
-MSVC 由 CI `rust (windows-latest)` job 执行相同 staging/verify 流程并上传 `release-msvc` artifact；GNU job 上传 `release-gnu`。job 总数仍为 7。PR #53 run `46438253109` 全部 7 个 job 通过；首轮 run `46435687449` 因 MSVC PDB 符号策略误判失败，已改为 MSVC 检查 PDB、GNU 检查 strip 前后大小。
+MSVC 由 CI `rust (windows-latest)` job 执行相同 staging/verify 流程并上传 `release-msvc` artifact；GNU job 上传 `release-gnu`。job 总数仍为 7。PR #53 run `46439343517` 全部 7 个 job 通过；首轮 run `46435687449` 因 MSVC PDB 符号策略误判失败，已改为 MSVC 检查 PDB、GNU 检查 strip 前后大小。
 
 ## 禁止事项
 
