@@ -40,7 +40,7 @@ jobs:
       - name: Install Rust
         uses: dtolnay/rust-toolchain@stable
         with:
-          components: rustfmt, clippy
+          components: rustfmt, clippy, llvm-tools-preview
 
       - name: Cache cargo
         uses: Swatinem/rust-cache@v2
@@ -58,6 +58,32 @@ jobs:
 
       - name: build
         run: cargo build --workspace --release --locked
+
+      - name: Install .NET 10 SDK
+        if: runner.os == 'Windows'
+        uses: actions/setup-dotnet@v4
+        with:
+          dotnet-version: '10.0.x'
+
+      - name: Stage MSVC release artifact
+        if: runner.os == 'Windows'
+        shell: pwsh
+        working-directory: .
+        run: ./scripts/build-release.ps1 -Toolchain msvc -Target x86_64-pc-windows-msvc
+
+      - name: Verify MSVC release artifact
+        if: runner.os == 'Windows'
+        shell: pwsh
+        working-directory: .
+        run: ./scripts/verify-release.ps1 -Toolchain msvc
+
+      - name: upload MSVC release artifact
+        if: runner.os == 'Windows'
+        uses: actions/upload-artifact@v4
+        with:
+          name: release-msvc
+          path: artifacts/release/msvc/**
+          if-no-files-found: error
 
       - name: C header smoke (C99 + C++)
         if: runner.os == 'Linux'
@@ -132,11 +158,28 @@ jobs:
         uses: dtolnay/rust-toolchain@stable
         with:
           targets: x86_64-pc-windows-gnu
-          components: rustfmt, clippy
+          components: rustfmt, clippy, llvm-tools-preview
 
       - name: test (GNU)
         working-directory: core
         run: cargo test --workspace --locked --target x86_64-pc-windows-gnu
+
+      - name: Stage GNU release artifact
+        shell: pwsh
+        working-directory: .
+        run: ./scripts/build-release.ps1 -Toolchain gnu -Target x86_64-pc-windows-gnu -SkipGui
+
+      - name: Verify GNU release artifact
+        shell: pwsh
+        working-directory: .
+        run: ./scripts/verify-release.ps1 -Toolchain gnu
+
+      - name: upload GNU release artifact
+        uses: actions/upload-artifact@v4
+        with:
+          name: release-gnu
+          path: artifacts/release/gnu/**
+          if-no-files-found: error
 
   msrv:
     name: rust (msrv 1.89)

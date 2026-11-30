@@ -14,6 +14,10 @@ fn version_prints_product_and_version() {
     let text = String::from_utf8_lossy(&out.stdout);
     assert!(text.contains("ArchCracker"), "stdout: {text}");
     assert!(text.contains(env!("CARGO_PKG_VERSION")), "stdout: {text}");
+    assert!(
+        text.contains("+"),
+        "build id missing from long version: {text}"
+    );
 }
 
 #[test]
