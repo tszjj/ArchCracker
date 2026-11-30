@@ -25,10 +25,10 @@
 
 | 组件 | 用途 | 许可 | 分发方式 |
 |---|---|---|---|
-| `UnRAR.exe`（未修改） | RAR4/RAR5 密码/完整性测试 oracle | UnRAR License（非 OSI） | Full 安装包 `third_party/unrar/`，附 license.txt，仅进程 |
-| hashcat（固定版本） | GPU 字典后端 | MIT + 第三方声明 | Full 安装包 `third_party/hashcat/`，仅进程 |
+| `UnRAR.exe` 7.23 x64（未修改） | RAR4/RAR5 密码/完整性测试 oracle | UnRAR License（非 OSI） | Full 安装包 `third_party/unrar/`，附 `license.txt`，仅进程 |
+| hashcat 8.0.0 Windows x64 | GPU 字典后端 | MIT + 第三方声明 | Full 安装包 `third_party/hashcat/`，仅进程 |
 
-> Full 版只有一个安装包，不分层。UnRAR/hashcat 的版本、来源、SHA-256 记录在 `third_party/manifest.json`；构建/发布按清单获取，运行时不在线更新。hashcat 分发包内的 OpenCL loader/压缩库按其各自许可声明。
+> Full 版只有一个安装包，不分层。UnRAR 7.23 与 hashcat 8.0.0 的版本、来源、SHA-256 记录在 `third_party/manifest.json`；人类可读清单见 `third_party/LICENSES.md`。构建/发布按清单获取，运行时不在线更新。hashcat 分发包内的 OpenCL loader/压缩库按其各自许可声明。
 
 ## 已引入的前端依赖
 
