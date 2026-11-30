@@ -60,7 +60,8 @@ cargo run -p acx-cli -- --version
 ## 6. PR
 
 - 填写 `.github/pull_request_template.md`，在变更说明中写明本 PR 的**单一目标**。
-- **AI Agent 必须先取得用户明确确认，才能创建 PR 或合并 PR**；功能、修复、CI、纯文档、单文件文字修正都无例外。准备分支、提交和 push 不等于创建 PR。
+- **阶段任务完成后，AI Agent 可直接创建 PR，无需事先询问**；功能、修复、CI、纯文档、单文件文字修正都一样。PR 创建后必须报告链接、单一目标、验证结果、风险/许可影响和未验证项。
+- **合并到 `main` 必须取得用户二次确认**：创建 PR 的授权不等于合并授权；reviewer/CI 通过也不替代用户确认。未确认前 PR 只能保持 OPEN，不得合并。
 - 至少 1 名 reviewer；核心/许可/安全改动需要 architect/release 角色复核。
 - CI 必须绿；文档专用 PR 如被 `paths-ignore` 跳过，要在 PR 中明确记录“docs-only，CI skipped by policy”。
 - 未验证项写清楚；PR 中发现独立问题改为后续分支/PR。
