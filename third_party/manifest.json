@@ -1,0 +1,217 @@
+{
+  "schema": "acx.third-party.manifest/v1",
+  "generated": "2026-11-30",
+  "policy": {
+    "runtime_download": false,
+    "binary_files_in_repository": false,
+    "process_isolation_only": true,
+    "bundled_gpu_runtime": false,
+    "bundled_winrar": false
+  },
+  "components": [
+    {
+      "id": "unrar",
+      "name": "UnRAR",
+      "version": "7.23",
+      "architecture": "x64",
+      "purpose": "RAR4/RAR5 password and integrity verification oracle",
+      "license": {
+        "spdx": "LicenseRef-UnRAR-7.23",
+        "name": "UnRAR freeware license",
+        "source_member": "License.txt",
+        "install_path": "third_party/unrar/license.txt",
+        "sha256": "9fc8aa33ccafa04c1ce4c0a61047b341297d720adab1b77f67b5fe59f43bb59f",
+        "terms": "Free for use and distribution; unmodified binary only; no decompression algorithm reconstruction."
+      },
+      "source": {
+        "url": "https://www.rarlab.com/rar/winrar-x64-723.exe",
+        "source_page": "https://www.rarlab.com/download.htm",
+        "format": "RARLAB WinRAR installer",
+        "file_name": "winrar-x64-723.exe",
+        "sha256": "8ff0daf3ed564cc743c0e23ff2e253997ffc74460f9673f0b6dd037b2db4ce7b",
+        "extract_member": "UnRAR.exe"
+      },
+      "install": {
+        "target_dir": "third_party/unrar",
+        "files": [
+          {
+            "source_member": "UnRAR.exe",
+            "target": "third_party/unrar/UnRAR.exe",
+            "sha256": "0d3715001790f0fd18d3e850f947b540530b2d2deb9a2e6a9e84f2ed7b234235"
+          },
+          {
+            "source_member": "License.txt",
+            "target": "third_party/unrar/license.txt",
+            "sha256": "9fc8aa33ccafa04c1ce4c0a61047b341297d720adab1b77f67b5fe59f43bb59f"
+          }
+        ]
+      },
+      "execution": {
+        "mode": "external-process",
+        "password_channel": "stdin",
+        "dll_linking": false,
+        "runtime_update": false
+      }
+    },
+    {
+      "id": "hashcat",
+      "name": "hashcat",
+      "version": "8.0.0",
+      "architecture": "windows-x64",
+      "purpose": "External GPU-capable dictionary backend; result must be verified by the archive engine",
+      "license": {
+        "spdx": "MIT",
+        "name": "hashcat MIT license and bundled third-party licenses",
+        "source_member": "hashcat-8.0.0/docs/license.txt",
+        "install_path": "third_party/hashcat/docs/license.txt",
+        "sha256": "718ba734d328a69a9041867709e5d23ec44e86cc3bcfc25c91fab958acb5ffe7",
+        "third_party_license_dir": "third_party/hashcat/docs/license_libs"
+      },
+      "source": {
+        "url": "https://hashcat.net/files/hashcat-8.0.0.7z",
+        "source_page": "https://hashcat.net/hashcat/",
+        "mirror": "https://github.com/hashcat/hashcat/releases/download/v8.0.0/hashcat-8.0.0.7z",
+        "format": "7-zip archive",
+        "file_name": "hashcat-8.0.0.7z",
+        "sha256": "9fa86e1bfd5dd898d3c83aa38a67b08db1ba5d2f5252dffa2af44a8c62585f49",
+        "extract_prefix": "hashcat-8.0.0/"
+      },
+      "install": {
+        "target_dir": "third_party/hashcat",
+        "files": [
+          {
+            "source_member": "hashcat-8.0.0/hashcat.exe",
+            "target": "third_party/hashcat/hashcat.exe",
+            "sha256": "1af92a590ecfaf94d772f622cf6e6731bb33a46a7a0029783417a6ffcb3c7083"
+          },
+          {
+            "source_member": "hashcat-8.0.0/hashcat.dll",
+            "target": "third_party/hashcat/hashcat.dll",
+            "sha256": "a43c2dd1045286e0d6f8d6dbe9862d7b02820db350b650b1819c1df23fc89d93"
+          },
+          {
+            "source_member": "hashcat-8.0.0/hashcat.bin",
+            "target": "third_party/hashcat/hashcat.bin",
+            "sha256": "f8fc2a9e28834c634815089eb6c3aab7e5063a35727049dcbfbdd3260395da85"
+          },
+          {
+            "source_member": "hashcat-8.0.0/hashcat.hcstat2",
+            "target": "third_party/hashcat/hashcat.hcstat2",
+            "sha256": "50d6758a0160becc39d6c51f7ccaae7e3ebdb54ff971d70e39ff6a9f6ba34f63"
+          },
+          {
+            "source_member": "hashcat-8.0.0/zlib1.dll",
+            "target": "third_party/hashcat/zlib1.dll",
+            "sha256": "fc6179ffb4ae925c10747224d110f53249a7eea9a117dd150f6584f72b2423cd"
+          },
+          {
+            "source_member": "hashcat-8.0.0/liblzma.dll",
+            "target": "third_party/hashcat/liblzma.dll",
+            "sha256": "85d05c202f48e7037af781ea9c893a655adf113ce1c6c7f683d2a855b32e1157"
+          },
+          {
+            "source_member": "hashcat-8.0.0/libzstd.dll",
+            "target": "third_party/hashcat/libzstd.dll",
+            "sha256": "fe880e7303c426c7f61a105e6007593541fd74d0759d649b4735793e4c6a28f6"
+          },
+          {
+            "source_member": "hashcat-8.0.0/docs/license.txt",
+            "target": "third_party/hashcat/docs/license.txt",
+            "sha256": "718ba734d328a69a9041867709e5d23ec44e86cc3bcfc25c91fab958acb5ffe7"
+          },
+          {
+            "source_member": "hashcat-8.0.0/docs/license_libs/ARGON2_LICENSE.txt",
+            "target": "third_party/hashcat/docs/license_libs/ARGON2_LICENSE.txt",
+            "sha256": "0aa8446f159d45f4f25313e815db8f45f13ac69d161d8fc7205ce3425e23bf35"
+          },
+          {
+            "source_member": "hashcat-8.0.0/docs/license_libs/LITEPCIE_LICENSE.txt",
+            "target": "third_party/hashcat/docs/license_libs/LITEPCIE_LICENSE.txt",
+            "sha256": "27b21cc74d128c0a5948f4dc40e403edeeda6eadf7263fbef70f5a18c043cf48"
+          },
+          {
+            "source_member": "hashcat-8.0.0/docs/license_libs/MINIZ_LICENSE.txt",
+            "target": "third_party/hashcat/docs/license_libs/MINIZ_LICENSE.txt",
+            "sha256": "0115478d567121238cf6cc1c0c361926cf07a49d9e4c9e66da97fac6a01646b3"
+          },
+          {
+            "source_member": "hashcat-8.0.0/docs/license_libs/OPENCL_HEADERS_LICENSE.txt",
+            "target": "third_party/hashcat/docs/license_libs/OPENCL_HEADERS_LICENSE.txt",
+            "sha256": "3ddf9be5c28fe27dad143a5dc76eea25222ad1dd68934a047064e56ed2fa40c5"
+          },
+          {
+            "source_member": "hashcat-8.0.0/docs/license_libs/PPMD_LICENSE.txt",
+            "target": "third_party/hashcat/docs/license_libs/PPMD_LICENSE.txt",
+            "sha256": "13144e4b5f269ee8e89d6514b23f14d106ee248738ede3456ddef7a9d6f6fa5a"
+          },
+          {
+            "source_member": "hashcat-8.0.0/docs/license_libs/SCRYPT_JANE_LICENSE.txt",
+            "target": "third_party/hashcat/docs/license_libs/SCRYPT_JANE_LICENSE.txt",
+            "sha256": "42cb8651bc0db9512bc2577001ff6f68e3744912184064d024a24348f80ca630"
+          },
+          {
+            "source_member": "hashcat-8.0.0/docs/license_libs/SSE2NEON_LICENSE.txt",
+            "target": "third_party/hashcat/docs/license_libs/SSE2NEON_LICENSE.txt",
+            "sha256": "619b163dd5cd5e34e4747b951bb629cbfb060b48df7e1976b06efb0e4d88fb32"
+          },
+          {
+            "source_member": "hashcat-8.0.0/docs/license_libs/XILINX_FSBL_LICENSE.txt",
+            "target": "third_party/hashcat/docs/license_libs/XILINX_FSBL_LICENSE.txt",
+            "sha256": "ce1a2ed60e909cedf937decbdf05f973f2ee464b3e1bf2a05fe7c860c1bb0296"
+          },
+          {
+            "source_member": "hashcat-8.0.0/docs/license_libs/XZ_LICENSE.txt",
+            "target": "third_party/hashcat/docs/license_libs/XZ_LICENSE.txt",
+            "sha256": "f807bc0b1a456382066dd1b1398d9b75796a7e7fc7cd6dcc502d31ea5c898c71"
+          },
+          {
+            "source_member": "hashcat-8.0.0/docs/license_libs/YESCRYPT_LICENSE.txt",
+            "target": "third_party/hashcat/docs/license_libs/YESCRYPT_LICENSE.txt",
+            "sha256": "030b1366d700cd13b07f848921d5d2482ea45c5e8a040e31121d751a69f25858"
+          },
+          {
+            "source_member": "hashcat-8.0.0/docs/license_libs/ZLIB_LICENSE.txt",
+            "target": "third_party/hashcat/docs/license_libs/ZLIB_LICENSE.txt",
+            "sha256": "480a04228d6f679bb4ad6d88fd196ee9921a02960c284e74a1da03933bbfcf2e"
+          },
+          {
+            "source_member": "hashcat-8.0.0/docs/license_libs/ZSTD_LICENSE.txt",
+            "target": "third_party/hashcat/docs/license_libs/ZSTD_LICENSE.txt",
+            "sha256": "d3baadc2e1dd7a7e0b483633e6b39743c16a16f28d696baff507fcd451f3d4ad"
+          },
+          {
+            "source_member": "hashcat-8.0.0/docs/license_libs/ZTEX_BITSTREAM_LICENSE.txt",
+            "target": "third_party/hashcat/docs/license_libs/ZTEX_BITSTREAM_LICENSE.txt",
+            "sha256": "34ab11ea5da91844a7d886b6a7b78160e416ce530b4c0143b0e551cda2be65ce"
+          },
+          {
+            "source_member": "hashcat-8.0.0/docs/license_libs/ZTEX_SOLDERPAD_LICENSE.txt",
+            "target": "third_party/hashcat/docs/license_libs/ZTEX_SOLDERPAD_LICENSE.txt",
+            "sha256": "dc4b21d27b013639280ab045660e046e5cc0f0652f28ecf3ff2115a8ad8529c1"
+          }
+        ]
+      },
+      "execution": {
+        "mode": "external-process",
+        "cargo_dependency": false,
+        "gpu_runtime_bundled": false,
+        "runtime_update": false,
+        "result_verification": "archive-engine-required"
+      }
+    }
+  ],
+  "forbidden_paths": [
+    "third_party/unrar/WinRAR.exe",
+    "third_party/unrar/Rar.exe",
+    "third_party/unrar/unrar.dll",
+    "third_party/hashcat/WinRAR.exe",
+    "third_party/hashcat/Rar.exe",
+    "third_party/hashcat/unrar.dll"
+  ],
+  "notes": [
+    "Source packages are downloaded by the release pipeline only; binaries are never committed to this repository.",
+    "hashcat package SHA-256 was cross-checked against the official GitHub release asset digest.",
+    "UnRAR is extracted only from the official stable RARLAB installer; only UnRAR.exe and License.txt are bundled.",
+    "No GPU driver, CUDA/HIP/OpenCL runtime other than hashcat's declared distribution files, WinRAR, or Rar.exe is bundled."
+  ]
+}
