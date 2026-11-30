@@ -34,7 +34,7 @@ const EXIT_STOPPED: u8 = 4;
 #[command(
     name = "ArchCracker",
     bin_name = "acx",
-    version = acx_core::VERSION,
+    version = acx_core::VERSION_FULL,
     about = "Offline archive password recovery (authorized use only)",
     long_about = None,
     args_conflicts_with_subcommands = true
