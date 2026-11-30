@@ -64,6 +64,16 @@ public partial class MainWindow : Window
         }
     }
 
+    private async void OnMaskHelpClick(object? sender, RoutedEventArgs e)
+    {
+        if (DataContext is not MainWindowViewModel viewModel) return;
+        var help = new MaskHelpWindow
+        {
+            DataContext = new MaskHelpViewModel(viewModel.LocalizationService)
+        };
+        await help.ShowDialog(this);
+    }
+
     private void OnDragOver(object? sender, DragEventArgs e)
     {
         e.DragEffects = DragDropEffects.Copy;

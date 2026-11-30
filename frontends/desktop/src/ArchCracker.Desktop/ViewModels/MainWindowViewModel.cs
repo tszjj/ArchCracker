@@ -147,6 +147,8 @@ public sealed class MainWindowViewModel : ObservableObject, IDisposable
 
     public ObservableCollection<string> Log { get; } = new();
 
+    public ILocalizationService LocalizationService => _localization;
+
     public string TitleText => _localization["app.title"];
     public string SubtitleText => _localization["app.subtitle"];
     public string ProductLabel => _localization["view.product"];
@@ -160,7 +162,7 @@ public sealed class MainWindowViewModel : ObservableObject, IDisposable
     public string ErrorText => _probe.Error;
     public bool HasError => !string.IsNullOrWhiteSpace(_probe.Error);
     public string IntegrityText => $"{_localization["kernel.library"]}: {_probe.Integrity}";
-    public string SidecarText => $"{_localization["view.sidecar"]}: {(_sidecar.Enabled ? "on" : "off")} (P2)";
+    public string SidecarText => $"{_localization["view.sidecar"]}：{_localization[_sidecar.Enabled ? "view.sidecar_on" : "view.sidecar_off"]}";
     public bool SidecarEnabled => _sidecar.Enabled;
     public string SidecarNoticeText => _localization["view.sidecar_notice"];
     public double LastStopLatencyMs => _lastStopLatencyMs;
@@ -346,7 +348,8 @@ public sealed class MainWindowViewModel : ObservableObject, IDisposable
     public string SetupErrorText => _setupError;
     public bool HasSetupError => !string.IsNullOrWhiteSpace(_setupError);
     public string ValidationErrorText => ValidateAttackConfig(out var error) ? string.Empty : error;
-    public string RunStateText => $"{_localization["view.state"]}: {_runState}";
+    public string RunStateText =>
+        $"{_localization["view.state"]}：{_localization[$"runstate.{_runState}".ToLowerInvariant()]}";
     public string ProgressText => _progressText;
     public string ResultText => _resultText;
     public string CheckpointText => _checkpointResultText;
@@ -399,7 +402,23 @@ public sealed class MainWindowViewModel : ObservableObject, IDisposable
     public string CheckpointLabel => _localization["view.checkpoint"];
     public string ThreadsLabel => _localization["view.threads"];
     public string ModeLabel => _localization["view.mode"];
+    public string ModeDictionaryLabel => _localization["view.mode.dictionary"];
+    public string ModeMaskLabel => _localization["view.mode.mask"];
+    public string ModeBruteLabel => _localization["view.mode.brute"];
+    public string ModeHybridLabel => _localization["view.mode.hybrid"];
+    public string DictionaryHintText => _localization["view.dictionary_hint"];
+    public string DictionaryPlaceholder => _localization["view.dictionary_placeholder"];
     public string MasksLabel => _localization["view.masks"];
+    public string MaskHintText => _localization["view.mask_hint"];
+    public string MaskHelpLabel => _localization["view.mask_help"];
+    public string BruteHintText => _localization["view.brute_hint"];
+    public string HybridHintText => _localization["view.hybrid_hint"];
+    public string RulesPlaceholder => _localization["view.rules_placeholder"];
+    public string RuleIdentityLabel => _localization["view.rule.identity"];
+    public string RuleLowerLabel => _localization["view.rule.lower"];
+    public string RuleUpperLabel => _localization["view.rule.upper"];
+    public string RuleCapitalizeLabel => _localization["view.rule.capitalize"];
+    public string RuleReverseLabel => _localization["view.rule.reverse"];
     public string CharsetLabel => _localization["view.charset"];
     public string MinLenLabel => _localization["view.min_len"];
     public string MaxLenLabel => _localization["view.max_len"];
@@ -429,9 +448,13 @@ public sealed class MainWindowViewModel : ObservableObject, IDisposable
     public string ReportLabel => _localization["view.report"];
     public string VerificationNote => _localization["view.verification_note"];
     public string RefreshLabel => _localization["view.refresh"];
-    public string ThemeLabel => $"{_localization["view.toggle_theme"]} ({_theme.Current})";
+    public string ThemeLabel =>
+        $"{_localization["view.toggle_theme"]}（{_localization[$"theme.{_theme.Current}".ToLowerInvariant()]}）";
     public string LanguageLabel => _localization["view.toggle_language"];
     public string LogLabel => _localization["view.log"];
+    public string RunInfoLabel => _localization["view.run_info"];
+    public string ArchivePlaceholder => _localization["view.archive_placeholder"];
+    public string CheckpointIgnoreLabel => _localization["view.checkpoint_ignore"];
 
     public void SetArchivePath(string path)
     {
@@ -726,7 +749,12 @@ public sealed class MainWindowViewModel : ObservableObject, IDisposable
     private void OnProgress(ProgressSnapshot snapshot)
     {
         _progress = snapshot;
-        _progressText = $"{snapshot.Tried}/{snapshot.Total} · {snapshot.Rate:F1}/s · ETA {snapshot.EtaSec}s";
+        _progressText = string.Format(
+            _localization["view.progress"],
+            snapshot.Tried,
+            snapshot.Total,
+            snapshot.Rate.ToString("F1"),
+            snapshot.EtaSec);
         RaisePropertyChanged(nameof(ProgressText));
         RaisePropertyChanged(nameof(ProgressPercent));
         RefreshStats();
@@ -971,11 +999,22 @@ public sealed class MainWindowViewModel : ObservableObject, IDisposable
             _ => outcome == JobOutcomeKind.Stopped ? ErrorCategory.Stopped : ErrorCategory.None,
         };
 
-    private static string FormatStats(StatsSnapshot stats) =>
-        $"elapsed={stats.ElapsedMs}ms · tried={stats.Tried}/{stats.Total} · completed={stats.CompletedThrough} · " +
-        $"encoding attempts={stats.EncodingAttempts} (candidates={stats.EncodingCandidates}, skipped={stats.EncodingVariantsSkipped}) · " +
-        $"fast rejects={stats.FastRejected} [zip={stats.ZipVerifier}, 7z={stats.SevenZFirstBlock}, rar5={stats.Rar5CheckValue}] · " +
-        $"full={stats.FullAttempted} · external={stats.ExternalAttempts} ({stats.ExternalConfirmed} confirmed)";
+    private string FormatStats(StatsSnapshot stats) => string.Format(
+        _localization["view.stats"],
+        stats.ElapsedMs,
+        stats.Tried,
+        stats.Total,
+        stats.CompletedThrough,
+        stats.EncodingAttempts,
+        stats.EncodingCandidates,
+        stats.EncodingVariantsSkipped,
+        stats.FastRejected,
+        stats.ZipVerifier,
+        stats.SevenZFirstBlock,
+        stats.Rar5CheckValue,
+        stats.FullAttempted,
+        stats.ExternalAttempts,
+        stats.ExternalConfirmed);
 
     private void BuildReport()
     {
@@ -994,7 +1033,7 @@ public sealed class MainWindowViewModel : ObservableObject, IDisposable
             $"mode={_attackMode}, threads={_threads}, encoding={_encoding}, strict={_strict}, rar_no_fast_reject={_rarNoFastReject}",
             checkpoint,
             $"{_encoding} (up to {_estimate?.EncodingVariants ?? 1} variants)");
-        _reportText = ReportFormatter.Format(_report);
+        _reportText = ReportFormatter.Format(_report, _localization);
         RaisePropertyChanged(nameof(Report));
         RaisePropertyChanged(nameof(ReportText));
         RaisePropertyChanged(nameof(ErrorCategoryText));
@@ -1048,7 +1087,7 @@ public sealed class MainWindowViewModel : ObservableObject, IDisposable
                 : $"{Path.GetFileNameWithoutExtension(_archivePath)}-report.txt";
             var path = await _filePicker.SaveReportAsync(suggested);
             if (string.IsNullOrWhiteSpace(path)) return;
-            await File.WriteAllTextAsync(path, ReportFormatter.Format(_report));
+            await File.WriteAllTextAsync(path, ReportFormatter.Format(_report, _localization));
             Log.Add($"[ui] {_localization["log.report_exported"]}");
         }
         catch (Exception ex)
@@ -1057,12 +1096,12 @@ public sealed class MainWindowViewModel : ObservableObject, IDisposable
         }
     }
 
-    private static string EncryptionName(uint code) => code switch
+    private string EncryptionName(uint code) => code switch
     {
         AcxEncryptionCode.ZipCrypto => "ZipCrypto",
         AcxEncryptionCode.Aes => "AES",
         AcxEncryptionCode.Rar => "RAR",
-        _ => "Unknown",
+        _ => _localization["encryption.unknown"],
     };
 
     private static string SafePasswordText(byte[] bytes)
@@ -1111,7 +1150,11 @@ public sealed class MainWindowViewModel : ObservableObject, IDisposable
                      nameof(Outcome), nameof(RunState), nameof(CanInspect), nameof(CanEstimate), nameof(CanStart),
                      nameof(SetupHeader), nameof(RunHeader), nameof(ResultHeader), nameof(ArchiveLabel),
                      nameof(DictionaryLabel), nameof(CheckpointLabel), nameof(ThreadsLabel), nameof(ModeLabel),
-                     nameof(MasksLabel), nameof(CharsetLabel), nameof(MinLenLabel), nameof(MaxLenLabel),
+                     nameof(ModeDictionaryLabel), nameof(ModeMaskLabel), nameof(ModeBruteLabel), nameof(ModeHybridLabel),
+                     nameof(DictionaryHintText), nameof(DictionaryPlaceholder), nameof(MasksLabel), nameof(MaskHintText),
+                     nameof(MaskHelpLabel), nameof(BruteHintText), nameof(HybridHintText), nameof(RulesPlaceholder),
+                     nameof(RuleIdentityLabel), nameof(RuleLowerLabel), nameof(RuleUpperLabel), nameof(RuleCapitalizeLabel),
+                     nameof(RuleReverseLabel), nameof(CharsetLabel), nameof(MinLenLabel), nameof(MaxLenLabel),
                      nameof(CustomLabel), nameof(RulesLabel), nameof(PrefixMaskLabel), nameof(SuffixMaskLabel),
                      nameof(HasCheckpointNotice), nameof(CheckpointNoticeText),
                      nameof(EncodingLabel), nameof(StrictLabel), nameof(RarNoFastRejectLabel),
@@ -1120,7 +1163,8 @@ public sealed class MainWindowViewModel : ObservableObject, IDisposable
                      nameof(RunResumeLabel), nameof(StopLabel), nameof(CopyPasswordLabel),
                      nameof(OpenFolderLabel), nameof(ExportReportLabel), nameof(ExportDiagnosticsLabel), nameof(StatisticsLabel), nameof(ReportLabel),
                      nameof(VerificationNote), nameof(ResetLabel), nameof(RefreshLabel), nameof(ThemeLabel),
-                     nameof(LanguageLabel), nameof(LogLabel),
+                     nameof(LanguageLabel), nameof(LogLabel), nameof(RunInfoLabel), nameof(ArchivePlaceholder),
+                     nameof(CheckpointIgnoreLabel),
                  })
         {
             RaisePropertyChanged(name);

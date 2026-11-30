@@ -1,0 +1,23 @@
+<Window xmlns="https://github.com/avaloniaui"
+        xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+        xmlns:vm="using:ArchCracker.Desktop.ViewModels"
+        x:Class="ArchCracker.Desktop.Views.MaskHelpWindow"
+        x:DataType="vm:MaskHelpViewModel"
+        Width="620" Height="470" MinWidth="460" MinHeight="360"
+        WindowStartupLocation="CenterOwner"
+        Title="{Binding TitleText}">
+    <Grid RowDefinitions="*,Auto" Margin="24" RowSpacing="16">
+        <ScrollViewer Grid.Row="0" VerticalScrollBarVisibility="Auto">
+            <StackPanel Spacing="12">
+                <TextBlock Text="{Binding UsageText}" TextWrapping="Wrap" />
+                <TextBlock Text="{Binding TokensTitle}" FontSize="16" FontWeight="SemiBold" />
+                <TextBlock Text="{Binding TokensText}" TextWrapping="Wrap" />
+                <TextBlock Text="{Binding CustomTitle}" FontSize="16" FontWeight="SemiBold" />
+                <TextBlock Text="{Binding CustomText}" TextWrapping="Wrap" />
+                <TextBlock Text="{Binding ExampleText}" TextWrapping="Wrap" FontFamily="Consolas,Monospace" />
+            </StackPanel>
+        </ScrollViewer>
+        <Button Grid.Row="1" HorizontalAlignment="Right" MinWidth="96"
+                Content="{Binding CloseLabel}" Click="OnCloseClick" />
+    </Grid>
+</Window>
