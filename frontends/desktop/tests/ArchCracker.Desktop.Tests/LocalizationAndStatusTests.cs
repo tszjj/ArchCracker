@@ -2,6 +2,7 @@
 // Copyright (C) 2026 ArchCracker contributors
 
 using ArchCracker.Desktop.Services;
+using ArchCracker.Desktop.ViewModels;
 using ArchCracker.Shared;
 using System.Text.Json;
 
@@ -26,6 +27,33 @@ public sealed class LocalizationAndStatusTests
 
         service.SetLanguage("en");
         Assert.Equal("中文", service["view.toggle_language"]);
+    }
+
+    [Fact]
+    public void ChineseUiUsesUnifiedTerms()
+    {
+        var service = new LocalizationService(Path.Combine(AppContext.BaseDirectory, "i18n"));
+        service.SetLanguage("zh");
+
+        Assert.Equal("匹配模式", service["view.mode"]);
+        Assert.Equal("压缩包", service["view.archive"]);
+        Assert.DoesNotContain("Windows", service["app.subtitle"]);
+        Assert.DoesNotContain("原生内核", service["kernel.available"]);
+        Assert.Equal("掩码使用说明", service["help.mask.title"]);
+        Assert.Contains("?d", service["help.mask.tokens"]);
+        Assert.Contains("字典", service["view.hybrid_hint"]);
+    }
+
+    [Fact]
+    public void MaskHelpViewModelUsesLocalizedText()
+    {
+        var service = new LocalizationService(Path.Combine(AppContext.BaseDirectory, "i18n"));
+        service.SetLanguage("zh");
+        var help = new MaskHelpViewModel(service);
+
+        Assert.Equal("掩码使用说明", help.TitleText);
+        Assert.Equal("占位符", help.TokensTitle);
+        Assert.Equal("关闭", help.CloseLabel);
     }
 
     [Fact]

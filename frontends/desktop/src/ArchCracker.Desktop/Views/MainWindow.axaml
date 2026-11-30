@@ -6,7 +6,7 @@
         xmlns:automation="clr-namespace:Avalonia.Automation"
         Width="1100" Height="760" MinWidth="640" MinHeight="560"
         DragDrop.AllowDrop="True"
-        Title="ArchCracker">
+        Title="{Binding TitleText}">
     <Grid RowDefinitions="Auto,*,Auto" Margin="24" RowSpacing="16">
         <StackPanel Grid.Row="0" Spacing="4">
             <TextBlock Text="{Binding TitleText}" FontSize="26" FontWeight="SemiBold" />
@@ -20,57 +20,63 @@
                     <StackPanel Spacing="14" Margin="8">
                         <TextBlock Text="{Binding ModeLabel}" FontSize="17" FontWeight="SemiBold" />
                         <TabControl SelectedIndex="{Binding AttackModeIndex}">
-                            <TabItem Header="Dictionary">
+                            <TabItem Header="{Binding ModeDictionaryLabel}">
                                 <StackPanel Spacing="10" Margin="4,8">
-                                    <TextBlock Text="Password dictionary" Opacity="0.7" />
+                                    <TextBlock Text="{Binding DictionaryHintText}" Opacity="0.7" />
                                     <Grid ColumnDefinitions="Auto,*,Auto" ColumnSpacing="12">
                                         <TextBlock Text="{Binding DictionaryLabel}" VerticalAlignment="Center" />
-                                        <TextBox Grid.Column="1" Text="{Binding DictionaryPath}" PlaceholderText="Select a dictionary file" />
+                                        <TextBox Grid.Column="1" Text="{Binding DictionaryPath}" PlaceholderText="{Binding DictionaryPlaceholder}" />
                                         <Button Grid.Column="2" Content="{Binding BrowseLabel}" Command="{Binding BrowseDictionaryCommand}" />
                                     </Grid>
                                 </StackPanel>
                             </TabItem>
-                            <TabItem Header="Mask">
+                            <TabItem Header="{Binding ModeMaskLabel}">
                                 <StackPanel Spacing="10" Margin="4,8">
-                                    <TextBlock Text="One fixed-length mask per line. ?d ?l ?u ?s ?a ?1..?4, ?? escape; ?b unsupported." TextWrapping="Wrap" Opacity="0.7" />
+                                    <Grid ColumnDefinitions="*,Auto" ColumnSpacing="12">
+                                        <TextBlock Text="{Binding MaskHintText}" TextWrapping="Wrap" Opacity="0.7" VerticalAlignment="Center" />
+                                        <Button Grid.Column="1" Content="?" MinWidth="32" ToolTip.Tip="{Binding MaskHelpLabel}"
+                                                Click="OnMaskHelpClick" AutomationProperties.Name="{Binding MaskHelpLabel}" />
+                                    </Grid>
                                     <Grid ColumnDefinitions="Auto,*" ColumnSpacing="12">
                                         <TextBlock Text="{Binding MasksLabel}" VerticalAlignment="Top" />
                                         <TextBox Grid.Column="1" Text="{Binding MasksText}" AcceptsReturn="True" Height="70" />
                                     </Grid>
                                 </StackPanel>
                             </TabItem>
-                            <TabItem Header="Brute">
+                            <TabItem Header="{Binding ModeBruteLabel}">
                                 <StackPanel Spacing="10" Margin="4,8">
+                                    <TextBlock Text="{Binding BruteHintText}" TextWrapping="Wrap" Opacity="0.7" />
                                     <Grid ColumnDefinitions="Auto,*,Auto,Auto,Auto,Auto" ColumnSpacing="12" RowSpacing="8">
                                         <TextBlock Grid.Row="0" Text="{Binding CharsetLabel}" VerticalAlignment="Center" />
                                         <TextBox Grid.Row="0" Grid.Column="1" Text="{Binding Charset}" PlaceholderText="?l?d" />
                                         <TextBlock Grid.Row="0" Grid.Column="2" Text="{Binding MinLenLabel}" VerticalAlignment="Center" />
                                         <NumericUpDown x:Name="MinLengthUpDown" Grid.Row="0" Grid.Column="3" Minimum="1" Maximum="128" Value="{Binding MinLen}" Width="90"
-                                                       AutomationProperties.Name="Minimum password length" />
+                                                       AutomationProperties.Name="{Binding MinLenLabel}" />
                                         <TextBlock Grid.Row="0" Grid.Column="4" Text="{Binding MaxLenLabel}" VerticalAlignment="Center" />
                                         <NumericUpDown x:Name="MaxLengthUpDown" Grid.Row="0" Grid.Column="5" Minimum="1" Maximum="128" Value="{Binding MaxLen}" Width="90"
-                                                       AutomationProperties.Name="Maximum password length" />
+                                                       AutomationProperties.Name="{Binding MaxLenLabel}" />
                                     </Grid>
                                 </StackPanel>
                             </TabItem>
-                            <TabItem Header="Hybrid">
+                            <TabItem Header="{Binding ModeHybridLabel}">
                                 <StackPanel Spacing="10" Margin="4,8">
+                                    <TextBlock Text="{Binding HybridHintText}" TextWrapping="Wrap" Opacity="0.7" />
                                     <Grid ColumnDefinitions="Auto,*,Auto" ColumnSpacing="12">
                                         <TextBlock Text="{Binding DictionaryLabel}" VerticalAlignment="Center" />
-                                        <TextBox Grid.Column="1" Text="{Binding DictionaryPath}" PlaceholderText="Select a dictionary file" />
+                                        <TextBox Grid.Column="1" Text="{Binding DictionaryPath}" PlaceholderText="{Binding DictionaryPlaceholder}" />
                                         <Button Grid.Column="2" Content="{Binding BrowseLabel}" Command="{Binding BrowseDictionaryCommand}" />
                                     </Grid>
                                     <Grid ColumnDefinitions="Auto,*" ColumnSpacing="12">
                                         <TextBlock Text="{Binding RulesLabel}" VerticalAlignment="Top" />
                                         <StackPanel Grid.Column="1" Spacing="6">
                                             <TextBox Text="{Binding RulesText}" AcceptsReturn="True" Height="70"
-                                                     PlaceholderText="capitalize|append:123" />
+                                                     PlaceholderText="{Binding RulesPlaceholder}" />
                                             <WrapPanel>
-                                                <Button Content="identity" Command="{Binding AddRuleCommand}" CommandParameter="identity" Margin="0,0,6,4" />
-                                                <Button Content="lower" Command="{Binding AddRuleCommand}" CommandParameter="lower" Margin="0,0,6,4" />
-                                                <Button Content="upper" Command="{Binding AddRuleCommand}" CommandParameter="upper" Margin="0,0,6,4" />
-                                                <Button Content="capitalize" Command="{Binding AddRuleCommand}" CommandParameter="capitalize" Margin="0,0,6,4" />
-                                                <Button Content="reverse" Command="{Binding AddRuleCommand}" CommandParameter="reverse" Margin="0,0,6,4" />
+                                                <Button Content="{Binding RuleIdentityLabel}" Command="{Binding AddRuleCommand}" CommandParameter="identity" Margin="0,0,6,4" />
+                                                <Button Content="{Binding RuleLowerLabel}" Command="{Binding AddRuleCommand}" CommandParameter="lower" Margin="0,0,6,4" />
+                                                <Button Content="{Binding RuleUpperLabel}" Command="{Binding AddRuleCommand}" CommandParameter="upper" Margin="0,0,6,4" />
+                                                <Button Content="{Binding RuleCapitalizeLabel}" Command="{Binding AddRuleCommand}" CommandParameter="capitalize" Margin="0,0,6,4" />
+                                                <Button Content="{Binding RuleReverseLabel}" Command="{Binding AddRuleCommand}" CommandParameter="reverse" Margin="0,0,6,4" />
                                             </WrapPanel>
                                         </StackPanel>
                                     </Grid>
@@ -86,7 +92,7 @@
 
                         <Grid ColumnDefinitions="Auto,*,Auto" RowDefinitions="Auto,Auto,Auto" ColumnSpacing="12" RowSpacing="10">
                             <TextBlock Grid.Row="0" Text="{Binding ArchiveLabel}" VerticalAlignment="Center" />
-                            <TextBox Grid.Row="0" Grid.Column="1" Text="{Binding ArchivePath}" PlaceholderText="Select, drop, or type an encrypted archive" />
+                            <TextBox Grid.Row="0" Grid.Column="1" Text="{Binding ArchivePath}" PlaceholderText="{Binding ArchivePlaceholder}" />
                             <Button Grid.Row="0" Grid.Column="2" Content="{Binding BrowseLabel}" Command="{Binding BrowseArchiveCommand}" />
 
                             <TextBlock Grid.Row="1" Text="{Binding ThreadsLabel}" VerticalAlignment="Center" />
@@ -118,7 +124,7 @@
                                 <CheckBox Content="{Binding ResumeLabel}" IsChecked="{Binding ResumeCheckpoint}" IsEnabled="{Binding CanUseResume}" />
                                 <TextBlock Text="{Binding CheckpointNoticeText}" IsVisible="{Binding HasCheckpointNotice}"
                                            Foreground="{DynamicResource SystemControlForegroundAccentBrush}" TextWrapping="Wrap" />
-                                <Button Content="Do not use old checkpoint" Command="{Binding IgnoreCheckpointCommand}"
+                                <Button Content="{Binding CheckpointIgnoreLabel}" Command="{Binding IgnoreCheckpointCommand}"
                                         IsVisible="{Binding HasCheckpointNotice}" />
                             </StackPanel>
                         </Expander>
@@ -148,7 +154,7 @@
                                 <TextBlock Text="{Binding VersionText}" />
                                 <TextBlock Text="{Binding IntegrityText}" />
                                 <CheckBox Content="{Binding SidecarText}" IsChecked="{Binding SidecarEnabled, Mode=OneWay}"
-                                          IsEnabled="False" AutomationProperties.Name="Sidecar mode is reserved" />
+                                          IsEnabled="False" AutomationProperties.Name="{Binding SidecarText}" />
                                 <TextBlock Text="{Binding SidecarNoticeText}" TextWrapping="Wrap" Opacity="0.7" />
                                 <TextBlock Text="{Binding StopLatencyText}" IsVisible="{Binding HasStopLatency}" />
                                 <TextBlock Text="{Binding LibraryPathText}" Opacity="0.7" TextTrimming="CharacterEllipsis" />
@@ -166,9 +172,9 @@
                         <TextBlock Text="{Binding ProgressText}" />
                     </StackPanel>
                     <WrapPanel Grid.Row="1" Grid.ColumnSpan="2" Orientation="Horizontal">
-                        <Button Content="{Binding PauseLabel}" Command="{Binding PauseCommand}" Margin="0,0,8,8" TabIndex="10" AutomationProperties.Name="Pause attack" />
-                        <Button Content="{Binding RunResumeLabel}" Command="{Binding ResumeCommand}" Margin="0,0,8,8" TabIndex="11" AutomationProperties.Name="Resume attack" />
-                        <Button Content="{Binding StopLabel}" Command="{Binding StopCommand}" Margin="0,0,8,8" TabIndex="12" AutomationProperties.Name="Stop attack" />
+                        <Button Content="{Binding PauseLabel}" Command="{Binding PauseCommand}" Margin="0,0,8,8" TabIndex="10" AutomationProperties.Name="{Binding PauseLabel}" />
+                        <Button Content="{Binding RunResumeLabel}" Command="{Binding ResumeCommand}" Margin="0,0,8,8" TabIndex="11" AutomationProperties.Name="{Binding RunResumeLabel}" />
+                        <Button Content="{Binding StopLabel}" Command="{Binding StopCommand}" Margin="0,0,8,8" TabIndex="12" AutomationProperties.Name="{Binding StopLabel}" />
                     </WrapPanel>
                     <Border Grid.Row="2" Grid.Column="0" Padding="12" CornerRadius="8" Background="{DynamicResource ThemeControlLowBrush}">
                         <DockPanel>
@@ -180,7 +186,7 @@
                     </Border>
                     <Border Grid.Row="2" Grid.Column="1" Padding="12" CornerRadius="8" Background="{DynamicResource ThemeControlLowBrush}">
                         <StackPanel Spacing="8">
-                            <TextBlock Text="Run information" FontWeight="SemiBold" />
+                            <TextBlock Text="{Binding RunInfoLabel}" FontWeight="SemiBold" />
                             <TextBlock Text="{Binding ArchivePath}" TextWrapping="Wrap" />
                             <TextBlock Text="{Binding DictionaryPath}" TextWrapping="Wrap" IsVisible="{Binding IsDictionaryMode}" />
                             <TextBlock Text="{Binding ResumeStatusText}" TextWrapping="Wrap" IsVisible="{Binding HasCheckpointNotice}" />
@@ -203,11 +209,11 @@
                     <TextBlock Text="{Binding ErrorCategoryText}" TextWrapping="Wrap" />
                     <TextBlock Text="{Binding CheckpointText}" TextWrapping="Wrap" />
                     <WrapPanel Orientation="Horizontal">
-                        <Button Content="{Binding CopyPasswordLabel}" Command="{Binding CopyPasswordCommand}" Margin="0,0,8,8" TabIndex="20" AutomationProperties.Name="Copy recovered password" />
-                        <Button Content="{Binding OpenFolderLabel}" Command="{Binding OpenFolderCommand}" Margin="0,0,8,8" TabIndex="21" AutomationProperties.Name="Open archive folder" />
-                        <Button Content="{Binding ExportReportLabel}" Command="{Binding ExportReportCommand}" Margin="0,0,8,8" TabIndex="22" AutomationProperties.Name="Export report" />
-                        <Button Content="{Binding ExportDiagnosticsLabel}" Command="{Binding ExportDiagnosticsCommand}" Margin="0,0,8,8" TabIndex="23" AutomationProperties.Name="Export diagnostics" />
-                        <Button Content="{Binding ResetLabel}" Command="{Binding ResetCommand}" Margin="0,0,8,8" TabIndex="24" AutomationProperties.Name="Start over" />
+                        <Button Content="{Binding CopyPasswordLabel}" Command="{Binding CopyPasswordCommand}" Margin="0,0,8,8" TabIndex="20" AutomationProperties.Name="{Binding CopyPasswordLabel}" />
+                        <Button Content="{Binding OpenFolderLabel}" Command="{Binding OpenFolderCommand}" Margin="0,0,8,8" TabIndex="21" AutomationProperties.Name="{Binding OpenFolderLabel}" />
+                        <Button Content="{Binding ExportReportLabel}" Command="{Binding ExportReportCommand}" Margin="0,0,8,8" TabIndex="22" AutomationProperties.Name="{Binding ExportReportLabel}" />
+                        <Button Content="{Binding ExportDiagnosticsLabel}" Command="{Binding ExportDiagnosticsCommand}" Margin="0,0,8,8" TabIndex="23" AutomationProperties.Name="{Binding ExportDiagnosticsLabel}" />
+                        <Button Content="{Binding ResetLabel}" Command="{Binding ResetCommand}" Margin="0,0,8,8" TabIndex="24" AutomationProperties.Name="{Binding ResetLabel}" />
                     </WrapPanel>
                     <Expander Header="{Binding ReportLabel}" IsExpanded="True">
                         <ScrollViewer MaxHeight="240" VerticalScrollBarVisibility="Auto">

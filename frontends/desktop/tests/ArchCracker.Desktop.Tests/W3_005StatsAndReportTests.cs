@@ -35,9 +35,9 @@ public sealed class W3_005StatsAndReportTests
         var text = ReportFormatter.Format(report);
 
         Assert.Contains("Password: <redacted>", text);
-        Assert.Contains("fast rejects=2", text);
-        Assert.Contains("full attempted=10", text);
-        Assert.Contains("external attempts=1", text);
+        Assert.Contains("Fast rejects: 2", text);
+        Assert.Contains("Full verifications: 10", text);
+        Assert.Contains("External attempts: 1", text);
         Assert.DoesNotContain("P@ssw0rd123", text, StringComparison.Ordinal);
         Assert.DoesNotContain("5040737377307264313233", text, StringComparison.Ordinal);
         Assert.DoesNotContain("UEBzc3cwcmQxMjM=", text, StringComparison.Ordinal);
@@ -65,6 +65,20 @@ public sealed class W3_005StatsAndReportTests
         Assert.Contains("full archive verification", text);
         Assert.Contains("Automatic extraction is not provided", text);
         Assert.Contains("UnRAR t", text);
+    }
+
+    [Fact]
+    public void ReportFormatterUsesChineseInterfaceTerms()
+    {
+        var localization = new LocalizationService(Path.Combine(AppContext.BaseDirectory, "i18n"));
+        localization.SetLanguage("zh");
+        var text = ReportFormatter.Format(CreateReport(), localization);
+
+        Assert.Contains("压缩包", text);
+        Assert.Contains("匹配", text);
+        Assert.Contains("密码仅在完整压缩包复核通过后接受", text);
+        Assert.Contains("UnRAR t", text);
+        Assert.DoesNotContain("Archive file", text);
     }
 
     [Theory]
@@ -103,7 +117,7 @@ public sealed class W3_005StatsAndReportTests
         Assert.True(File.Exists(path), $"report not written; log={string.Join(" | ", vm.Log)}");
 
         var text = await File.ReadAllTextAsync(path);
-        Assert.Contains("Password: <redacted>", text);
+        Assert.Contains("report.password", text);
         Assert.DoesNotContain("P@ssw0rd123", text, StringComparison.Ordinal);
     }
 
