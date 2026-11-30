@@ -125,11 +125,21 @@ $publishCli = Join-Path $publishRoot 'cli/acx.exe'
 $symbolCli = Join-Path $symbolsRoot 'cli/acx.exe'
 $publishDll = Join-Path $publishRoot 'ffi/acx.dll'
 $symbolDll = Join-Path $symbolsRoot 'ffi/acx.dll'
-if ((Get-Item -LiteralPath $publishCli).Length -ge (Get-Item -LiteralPath $symbolCli).Length) {
-    $failures.Add('STRIP_CHECK acx.exe publish copy is not smaller than symbol copy')
-}
-if ((Get-Item -LiteralPath $publishDll).Length -ge (Get-Item -LiteralPath $symbolDll).Length) {
-    $failures.Add('STRIP_CHECK acx.dll publish copy is not smaller than symbol copy')
+if ($Toolchain -eq 'gnu') {
+    if ((Get-Item -LiteralPath $publishCli).Length -ge (Get-Item -LiteralPath $symbolCli).Length) {
+        $failures.Add('STRIP_CHECK acx.exe publish copy is not smaller than symbol copy')
+    }
+    if ((Get-Item -LiteralPath $publishDll).Length -ge (Get-Item -LiteralPath $symbolDll).Length) {
+        $failures.Add('STRIP_CHECK acx.dll publish copy is not smaller than symbol copy')
+    }
+} else {
+    $pdbFiles = @(Get-ChildItem -LiteralPath (Join-Path $symbolsRoot 'pdb') -Filter '*.pdb' -File -ErrorAction SilentlyContinue)
+    if ($pdbFiles.Count -eq 0) {
+        $failures.Add('SYMBOL_CHECK MSVC release has no PDB in symbols artifact')
+    }
+    if ([string]$manifest.strip.publish -ne 'debug symbols removed') {
+        $failures.Add('STRIP_CHECK manifest does not record debug symbol removal')
+    }
 }
 
 if ($failures.Count -gt 0) {

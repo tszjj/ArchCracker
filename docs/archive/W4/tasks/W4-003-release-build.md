@@ -22,9 +22,9 @@
 | 产物 | 内容 |
 |---|---|
 | `scripts/build-release.ps1` | 构建 MSVC/GNU release；生成 `publish/` 与 `symbols/`；写 `release-manifest.json` |
-| `scripts/verify-release.ps1` | 校验 manifest、SHA-256、文件大小、文件集合、禁止文件与 strip 前后大小 |
+| `scripts/verify-release.ps1` | 校验 manifest、SHA-256、文件大小、文件集合与禁止文件；GNU 检查 strip 前后大小，MSVC 检查独立 PDB |
 | `core/crates/acx-core/build.rs` | 注入 `ACX_BUILD_ID`，支持 release 版本定位 |
-| `core/Cargo.toml` | release 明确 `debug = "line-tables-only"`、`strip = false`，符号留在构建树 |
+| `core/Cargo.toml` | release 明确 `panic = "unwind"`、`debug = "line-tables-only"`、`strip = false`，符号留在构建树 |
 | `.github/workflows/ci.yml` | 现有 7 个 job 内新增 MSVC/GNU release artifact staging、verify 和 upload |
 | `frontends/desktop/.../ArchCracker.Desktop.csproj` | 删除 W4 待办 warning；发布时由脚本放置 hash-pinned `acx.dll` |
 
