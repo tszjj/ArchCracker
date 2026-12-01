@@ -176,6 +176,6 @@
   "help.mask.tokens.title": "占位符",
   "help.mask.tokens": "?d 表示数字；?l 表示小写字母；?u 表示大写字母；?s 表示符号；?a 表示可打印字符；?? 表示字面问号。当前不支持 ?b。",
   "help.mask.custom.title": "自定义字符集",
-  "help.mask.custom": "在高级选项中定义 ?1 到 ?4，再在掩码中引用。自定义字符集支持非 ASCII 字符。",
+  "help.mask.custom": "在高级选项中定义 ?1 到 ?4，再在掩码中引用。自定义字符集仅接受可打印 ASCII 字符；中文等非 ASCII 密码请改用字典匹配与编码变体。",
   "help.mask.example": "示例：?l?l?l?d?d 表示三个小写字母加两个数字；W4v?d?d 表示固定前缀加两个数字。"
 }
