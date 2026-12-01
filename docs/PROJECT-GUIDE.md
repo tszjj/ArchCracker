@@ -122,6 +122,7 @@ ArchCracker 是一个**只做授权恢复**的压缩包密码恢复工具：
 | [SECURITY.md](../SECURITY.md) | 漏洞报告渠道、安全边界、不收录范围 | 发现安全问题；发布前 |
 | [LICENSE](../LICENSE) / [NOTICE](../NOTICE) | Apache-2.0 与项目声明 | 发布/再分发 |
 | [THIRD_PARTY_NOTICES.md](../THIRD_PARTY_NOTICES.md) | 第三方组件与许可摘要 | 新增依赖/随包组件时 |
+| [docs/USER-GUIDE.md](USER-GUIDE.md) | 面向普通用户的 Windows 前端完整操作说明 | 新用户上手、模式/高级选项/断点/排障查阅 |
 
 ### 4.2 架构与计划
 

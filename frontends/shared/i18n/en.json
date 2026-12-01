@@ -176,6 +176,6 @@
   "help.mask.tokens.title": "Tokens",
   "help.mask.tokens": "?d digit; ?l lowercase letter; ?u uppercase letter; ?s symbol; ?a printable character; ?? literal question mark. ?b is not supported.",
   "help.mask.custom.title": "Custom character sets",
-  "help.mask.custom": "Define ?1 through ?4 in Advanced options and reference them in a mask. Custom sets support non-ASCII characters.",
+  "help.mask.custom": "Define ?1 through ?4 in Advanced options and reference them in a mask. Custom sets accept printable ASCII characters only; use a dictionary with encoding variants for non-ASCII passwords.",
   "help.mask.example": "Example: ?l?l?l?d?d means three lowercase letters followed by two digits; W4v?d?d means a fixed prefix plus two digits."
 }
