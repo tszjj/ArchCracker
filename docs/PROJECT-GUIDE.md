@@ -402,7 +402,10 @@ roadmap 的复选框保留阶段级口径，切片级完成情况看 §5.2。
 3. **Windows 优先**：其他平台 Deferred；CI 的 Linux/macOS 通过只代表可编译/可跑单测，
    RAR 运行时与 GUI 未验证。
 4. **RAR4 退出码语义**：RAR4 的缺密码/错误密码/部分损坏都可能返回 3；当前 3 按 Miss
-   （RAR5 的 3 仍按 External），损坏归档还没有独立状态，W2 继续完善。
+   （RAR5 的 3 仍按 External），损坏归档还没有独立状态。部分头加密（`-hp`）单条目归档
+   对错误密码会返回 1 并在 stdout/stderr 输出 "Unexpected end of archive"；仅当主头
+   `MHD_PASSWORD` 标志置位、且输出不含 "Checksum error" 时该签名按 Miss。非头加密归档、
+   本地化输出或其他退出码 1 仍按 External，避免掩盖真实引擎/IO 错误。
 5. **前端边界**：`frontends/desktop` 已具备 W3-002…W3-006 的 Setup/Run/Result、攻击模式、统计报告与诊断边界；仍属 Windows x64 开发外壳，不得按 W4 安装包或跨前端完整产品排期。
 6. **语料脚本**：生成脚本与文档在 `tests/corpus/`，归档/字典只在 `tests/corpus/out/` 本地生成且不入库。
 7. **旧工具样本**：`解密1/2/3` 只做静态分析，禁止执行；已被 `.gitignore` 排除。

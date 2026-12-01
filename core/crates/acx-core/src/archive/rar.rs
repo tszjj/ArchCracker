@@ -42,6 +42,9 @@ pub struct RarSession {
     fast: Option<Rar5Verifier>,
     fast_filter: bool,
     counters: Arc<RarCounters>,
+    /// RAR4 `MHD_PASSWORD` flag from the unencrypted main header. Cached so
+    /// per-candidate tests do not re-open the archive.
+    rar4_header_encrypted: bool,
     /// Set when the OEM code page cannot represent the current variant.
     last_variant_skipped: bool,
 }
@@ -94,6 +97,11 @@ impl RarSession {
         fast_filter: bool,
         counters: Arc<RarCounters>,
     ) -> Self {
+        // Reading 12 bytes is cheap once per worker; header encryption must be
+        // known before exit-1 classification so a corrupt plain archive is not
+        // silently reported as a wrong password.
+        let rar4_header_encrypted =
+            info.format == ArchiveFormat::Rar4 && rar4_header_encrypted(path).unwrap_or(false);
         Self {
             path: path.to_path_buf(),
             engine,
@@ -103,6 +111,7 @@ impl RarSession {
             fast,
             fast_filter,
             counters,
+            rar4_header_encrypted,
             last_variant_skipped: false,
         }
     }
@@ -185,7 +194,7 @@ impl ArchiveSession for RarSession {
             return Err(AcxError::MissingVolume(volume));
         }
 
-        match classify_test_exit(self.info.format, output.code) {
+        match classify_test_exit(self.info.format, self.rar4_header_encrypted, &output) {
             Some(PasswordTest::Hit) => {
                 self.counters
                     .external_confirmed
@@ -457,18 +466,50 @@ fn ensure_rar(format: ArchiveFormat) -> Result<()> {
     }
 }
 
-/// Classify one candidate-test exit code for the archive format.
+/// Classify one candidate-test result for the archive format.
 ///
 /// RAR5 reports a wrong password as 11. RAR4 reports the same condition as 3
 /// ("checksum error in the encrypted file"), so 3 is a miss only for RAR4;
 /// for RAR5 it remains an external error because it usually means corruption.
-fn classify_test_exit(format: ArchiveFormat, code: Option<i32>) -> Option<PasswordTest> {
-    match code {
+///
+/// Some header-encrypted RAR4 archives (notably single-entry, solid archives
+/// with a recovery record) make UnRAR exit 1 instead of 3 for a wrong password:
+/// it reports "Unexpected end of archive" rather than a checksum error. That
+/// still means the supplied password could not decrypt the headers, so it is a
+/// miss, not a fatal engine error. This is recognised only when the archive's
+/// main header actually carries the `MHD_PASSWORD` flag and the output carries
+/// the exact signature; otherwise the exit stays a hard error so a real engine
+/// or IO problem is not hidden as a wrong password.
+fn classify_test_exit(
+    format: ArchiveFormat,
+    rar4_header_encrypted: bool,
+    output: &ExternalOutput,
+) -> Option<PasswordTest> {
+    match output.code {
         Some(0) => Some(PasswordTest::Hit),
         Some(11) => Some(PasswordTest::Miss),
         Some(3) if format == ArchiveFormat::Rar4 => Some(PasswordTest::Miss),
+        Some(1)
+            if format == ArchiveFormat::Rar4
+                && rar4_header_encrypted
+                && header_decrypt_failure(output) =>
+        {
+            Some(PasswordTest::Miss)
+        }
         _ => None,
     }
+}
+
+/// UnRAR's exit-1 "wrong password" signature for a damaged RAR4 `-hp` header.
+///
+/// UnRAR may write diagnostics to either stream depending on the command and
+/// version, so both are scanned. The ASCII signature survives OEM/GBK output
+/// (both are ASCII-compatible); a localised message stays an engine error.
+fn header_decrypt_failure(output: &ExternalOutput) -> bool {
+    [&output.stdout, &output.stderr].iter().any(|bytes| {
+        let text = String::from_utf8_lossy(bytes);
+        text.contains("Unexpected end of archive") && !text.contains("Checksum error")
+    })
 }
 
 /// Probe exit codes and determine whether the archive is encrypted.
@@ -703,25 +744,109 @@ mod tests {
         assert!(!password_has_line_break(b"normal"));
     }
 
+    fn test_output(code: Option<i32>, stdout: &[u8], stderr: &[u8]) -> ExternalOutput {
+        ExternalOutput {
+            code,
+            stdout: stdout.to_vec(),
+            stderr: stderr.to_vec(),
+            timed_out: false,
+            cancelled: false,
+        }
+    }
+
     #[test]
     fn rar4_wrong_password_exit_is_a_miss() {
         assert_eq!(
-            classify_test_exit(ArchiveFormat::Rar4, Some(3)),
+            classify_test_exit(ArchiveFormat::Rar4, false, &test_output(Some(3), b"", b"")),
             Some(PasswordTest::Miss)
         );
         assert_eq!(
-            classify_test_exit(ArchiveFormat::Rar4, Some(0)),
+            classify_test_exit(ArchiveFormat::Rar4, false, &test_output(Some(0), b"", b"")),
             Some(PasswordTest::Hit)
         );
         assert_eq!(
-            classify_test_exit(ArchiveFormat::Rar5, Some(11)),
+            classify_test_exit(ArchiveFormat::Rar5, false, &test_output(Some(11), b"", b"")),
             Some(PasswordTest::Miss)
         );
     }
 
     #[test]
     fn rar5_corrupt_archive_exit_is_not_a_miss() {
-        assert_eq!(classify_test_exit(ArchiveFormat::Rar5, Some(3)), None);
+        assert_eq!(
+            classify_test_exit(ArchiveFormat::Rar5, false, &test_output(Some(3), b"", b"")),
+            None
+        );
+    }
+
+    #[test]
+    fn rar4_header_decrypt_failure_exit_one_is_a_miss() {
+        let stderr = b"Enter password (will not be echoed):\r\nUnexpected end of archive";
+        assert_eq!(
+            classify_test_exit(
+                ArchiveFormat::Rar4,
+                true,
+                &test_output(Some(1), b"", stderr)
+            ),
+            Some(PasswordTest::Miss)
+        );
+        // The signature may appear on stdout instead of stderr.
+        assert_eq!(
+            classify_test_exit(
+                ArchiveFormat::Rar4,
+                true,
+                &test_output(Some(1), stderr, b"")
+            ),
+            Some(PasswordTest::Miss)
+        );
+        // Not header-encrypted: the same signature must stay a hard error so a
+        // damaged plain or file-encrypted archive is not hidden as a miss.
+        assert_eq!(
+            classify_test_exit(
+                ArchiveFormat::Rar4,
+                false,
+                &test_output(Some(1), b"", stderr)
+            ),
+            None
+        );
+        // Without the specific signature, exit 1 must remain a hard error.
+        assert_eq!(
+            classify_test_exit(
+                ArchiveFormat::Rar4,
+                true,
+                &test_output(Some(1), b"", b"Unexpected end of archive\nChecksum error")
+            ),
+            None
+        );
+        assert_eq!(
+            classify_test_exit(
+                ArchiveFormat::Rar4,
+                true,
+                &test_output(Some(1), b"", b"disk read error")
+            ),
+            None
+        );
+        assert_eq!(
+            classify_test_exit(
+                ArchiveFormat::Rar5,
+                true,
+                &test_output(Some(1), b"", b"Unexpected end of archive")
+            ),
+            None
+        );
+    }
+
+    #[test]
+    fn rar4_localized_exit_one_signature_stays_a_hard_error() {
+        // GBK bytes for a localised message; the ASCII signature is absent.
+        let localized = "归档意外结束".as_bytes();
+        assert_eq!(
+            classify_test_exit(
+                ArchiveFormat::Rar4,
+                true,
+                &test_output(Some(1), b"", localized)
+            ),
+            None
+        );
     }
 
     #[test]
